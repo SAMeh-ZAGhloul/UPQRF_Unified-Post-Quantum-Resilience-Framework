@@ -7,17 +7,18 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-primary: #0a0f1c;
-            --bg-secondary: #111827;
-            --bg-card: #1a2332;
-            --accent-blue: #00d4ff;
+            --bg-primary: #001a3d;
+            --bg-secondary: #001f4d;
+            --bg-card: rgba(0, 26, 61, 0.8);
+            --accent-blue: #0099ff;
+            --accent-cyan: #00d4ff;
+            --accent-yellow: #ffd700;
             --accent-green: #00ff88;
             --accent-red: #ff4757;
-            --accent-yellow: #ffd93d;
             --accent-purple: #a855f7;
             --text-primary: #e2e8f0;
             --text-secondary: #94a3b8;
-            --border-color: #2d3748;
+            --border-color: #0a3a5c;
         }
         
         * {
@@ -34,7 +35,7 @@
             overflow-x: hidden;
         }
         
-        /* Animated Background */
+        /* Animated Background - Image Theme Pattern */
         body::before {
             content: '';
             position: fixed;
@@ -43,10 +44,32 @@
             width: 100%;
             height: 100%;
             background: 
-                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
-                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+                /* Light blue V-patterns */
+                linear-gradient(135deg, transparent 45%, rgba(0, 153, 255, 0.08) 45%, rgba(0, 153, 255, 0.08) 55%, transparent 55%),
+                linear-gradient(225deg, transparent 45%, rgba(0, 153, 255, 0.08) 45%, rgba(0, 153, 255, 0.08) 55%, transparent 55%),
+                /* Golden yellow dots pattern */
+                radial-gradient(circle, rgba(255, 215, 0, 0.12) 1.5px, transparent 1.5px),
+                /* Cyan accent dots */
+                radial-gradient(circle, rgba(0, 212, 255, 0.08) 1px, transparent 1px),
+                /* Base gradient */
+                linear-gradient(180deg, #001a3d 0%, #001f4d 100%);
+            background-size: 200px 200px, 200px 200px, 40px 40px, 60px 60px, 100% 100%;
+            background-position: 0 0, 100px 100px, 0 0, 20px 20px, 0 0;
             z-index: -1;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 70% 30%, rgba(0, 212, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(ellipse at 20% 70%, rgba(255, 215, 0, 0.04) 0%, transparent 35%);
+            z-index: -0;
+            pointer-events: none;
         }
         
         /* Header */
@@ -1658,6 +1681,7 @@
     <footer>
         <p>UPQRF - Unified Post-Quantum Resilience Framework | IEEE EED</p>
         <p style="margin-top: 0.5rem;">All calculations performed client-side. No data transmitted.</p>
+        <p style="margin-top: 0.5rem; font-size: 1.1rem; color: var(--text-secondary);">Powered by: <a href="https://solutions.fixed.global" target="_blank" style="font-weight: bold; color: #0099ff; font-size: 1.3rem; text-decoration: none; transition: all 0.3s ease;">solutions.fixed.global</a></p>
     </footer>
     
     <!-- Add Asset Modal -->

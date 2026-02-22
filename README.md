@@ -176,7 +176,9 @@ Quantum resilience is a dynamic capability rather than a static destination.
 
 The framework includes a sample dashboard UI for visualizing quantum resilience metrics:
 
-![UPQRF Dashboard](./upqrf_dashboard.png)
+![UPQRF Dashboard](./upqrf_dashboard1.png)
+![UPQRF Dashboard](./upqrf_dashboard2.png)
+![UPQRF Dashboard](./upqrf_dashboard3.png)
 
 ---
 

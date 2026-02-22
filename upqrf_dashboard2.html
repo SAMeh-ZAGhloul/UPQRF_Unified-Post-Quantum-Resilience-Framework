@@ -9,26 +9,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Theme: Deep Blue, Light Blue V, Gold Dots */
-            --bg-primary: #0a192f; /* Deep Blue Background */
-            --bg-secondary: #112240; /* Slightly lighter blue */
-            --bg-card: rgba(17, 34, 64, 0.85); /* Card background with transparency */
-            --bg-elevated: #1d3557;
+            /* Theme: Navy Blue Background with Light Blue, Gold, Cyan from Image */
+            --bg-primary: #001a3d; /* Deep Navy Blue Background */
+            --bg-secondary: #001f4d; /* Slightly lighter navy */
+            --bg-card: rgba(0, 26, 61, 0.85); /* Card background with transparency */
+            --bg-elevated: #002f6d;
             
-            --border: #233554;
-            --border-active: #64ffda; /* Light Blue */
+            --border: #0a3a5c;
+            --border-active: #0099ff; /* Light Blue */
 
             --text-primary: #e6f1ff;
             --text-secondary: #8892b0;
             --text-muted: #495670;
 
-            /* Accents from image description */
+            /* Accents from image theme */
             --accent-gold: #ffd700; /* Gold Dots */
-            --accent-light-blue: #64ffda; /* Light Blue V-pattern */
-            --accent-cyan: #64ffda; /* Map light blue to cyan for consistency */
-            --accent-green: #00ff88; /* Keep for status, but shift hue slightly to teal */
+            --accent-light-blue: #0099ff; /* Light Blue from image */
+            --accent-cyan: #00d4ff; /* Cyan from image */
+            --accent-green: #00ff88;
             --accent-amber: #ffd700; /* Gold */
-            --accent-red: #ff6b6b; /* Softer red for contrast on dark blue */
+            --accent-red: #ff6b6b;
             
             --font-display: 'Space Grotesk', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
@@ -45,7 +45,7 @@
             position: relative;
         }
 
-        /* Background Pattern: V-shapes and Dots */
+        /* Background Pattern: V-shapes and Dots from Image Theme */
         body::before {
             content: '';
             position: fixed;
@@ -53,16 +53,20 @@
             left: 0;
             width: 100%;
             height: 100%;
-            /* Gradient V-shapes */
+            /* Light blue V-patterns and golden/cyan dots */
             background: 
-                linear-gradient(135deg, transparent 40%, rgba(100, 255, 218, 0.03) 40%, rgba(100, 255, 218, 0.03) 45%, transparent 45%),
-                linear-gradient(225deg, transparent 40%, rgba(100, 255, 218, 0.03) 40%, rgba(100, 255, 218, 0.03) 45%, transparent 45%),
-                linear-gradient(45deg, transparent 40%, rgba(255, 215, 0, 0.03) 40%, rgba(255, 215, 0, 0.03) 45%, transparent 45%);
-            background-size: 80px 80px;
+                linear-gradient(135deg, transparent 45%, rgba(0, 153, 255, 0.08) 45%, rgba(0, 153, 255, 0.08) 55%, transparent 55%),
+                linear-gradient(225deg, transparent 45%, rgba(0, 153, 255, 0.08) 45%, rgba(0, 153, 255, 0.08) 55%, transparent 55%),
+                /* Golden dots */
+                radial-gradient(circle, rgba(255, 215, 0, 0.12) 1.5px, transparent 1.5px),
+                /* Cyan dots */
+                radial-gradient(circle, rgba(0, 212, 255, 0.08) 1px, transparent 1px);
+            background-size: 200px 200px, 200px 200px, 40px 40px, 60px 60px;
+            background-position: 0 0, 100px 100px, 0 0, 20px 20px;
             z-index: -2;
         }
 
-        /* Radial dots overlay */
+        /* Radial gradient overlay for depth */
         body::after {
             content: '';
             position: fixed;
@@ -70,9 +74,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-image: radial-gradient(rgba(255, 215, 0, 0.15) 1px, transparent 1px), radial-gradient(rgba(100, 255, 218, 0.1) 1px, transparent 1px);
-            background-size: 40px 40px, 60px 60px;
-            background-position: 0 0, 20px 20px;
+            background: 
+                radial-gradient(ellipse at 70% 30%, rgba(0, 212, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(ellipse at 20% 70%, rgba(255, 215, 0, 0.04) 0%, transparent 35%);
             z-index: -1;
             pointer-events: none;
         }
@@ -511,8 +515,8 @@
                         <!-- Algorithm Distribution -->
                         <div class="card p-6 fade-in" style="animation-delay: 0.6s">
                             <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Algorithm Distribution</h3>
-                            <div class="flex justify-center">
-                                <canvas id="algorithmChart" width="200" height="200"></canvas>
+                            <div style="position: relative; height: 280px; display: flex; justify-content: center; align-items: center;">
+                                <canvas id="algorithmChart"></canvas>
                             </div>
                             <div class="mt-4 space-y-2 text-xs" id="algorithmLegend"></div>
                         </div>
@@ -520,7 +524,9 @@
                         <!-- Migration Status -->
                         <div class="card p-6 fade-in" style="animation-delay: 0.7s">
                             <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Migration Status</h3>
-                            <canvas id="migrationChart" height="220"></canvas>
+                            <div style="position: relative; height: 280px; width: 100%;">
+                                <canvas id="migrationChart"></canvas>
+                            </div>
                         </div>
                     </div>
 
@@ -532,7 +538,9 @@
                                 <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">IoT Encryption Resilience (QERS)</h3>
                                 <span class="badge badge-info">IoT</span>
                             </div>
-                            <canvas id="qersRadar" height="260"></canvas>
+                            <div style="position: relative; height: 320px; width: 100%;">
+                                <canvas id="qersRadar"></canvas>
+                            </div>
                             <div class="mt-4 grid grid-cols-4 gap-2 text-xs text-center">
                                 <div class="p-2 rounded bg-[var(--bg-primary)]">
                                     <div class="text-[var(--text-muted)]">Latency</div>
@@ -1305,12 +1313,20 @@
                     labels: ['RSA-2048', 'RSA-4096', 'ECDHE', 'AES-256', 'ECDSA', 'Other'],
                     datasets: [{
                         data: [30, 20, 15, 15, 10, 10],
-                        backgroundColor: [redColor, goldColor, lightBlueColor, '#00ff88', '#a855f7', '#6e7681'],
+                        backgroundColor: ['#ff6b6b', '#ffd700', '#0099ff', '#00ff88', '#a855f7', '#6e7681'],
                         borderWidth: 2,
-                        borderColor: '#112240'
+                        borderColor: '#001f4d'
                     }]
                 },
-                options: { responsive: false, cutout: '60%', plugins: { legend: { display: false } } }
+                options: { 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: { 
+                        legend: { display: true, labels: { color: textColor, font: chartFont, boxWidth: 10 } },
+                        tooltip: { backgroundColor: 'rgba(0, 26, 61, 0.9)', titleColor: '#e6f1ff', bodyColor: '#e6f1ff' }
+                    }
+                }
             });
 
             // Migration Status
@@ -1319,20 +1335,33 @@
                 data: {
                     labels: ['Classical', 'Hybrid', 'PQC-Ready'],
                     datasets: [{
-                        label: 'Assets',
+                        label: 'Assets Migrated',
                         data: [6, 3, 1],
-                        backgroundColor: [redColor, goldColor, lightBlueColor],
-                        borderRadius: 4,
-                        barThickness: 40
+                        backgroundColor: ['#ff6b6b', '#ffd700', '#0099ff'],
+                        borderRadius: 6,
+                        barThickness: 50,
+                        borderSkipped: false
                     }]
                 },
                 options: {
+                    indexAxis: 'x',
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: { 
+                        legend: { display: true, labels: { color: textColor, font: chartFont, boxWidth: 12 } },
+                        tooltip: { backgroundColor: 'rgba(0, 26, 61, 0.9)', titleColor: '#e6f1ff', bodyColor: '#e6f1ff' }
+                    },
                     scales: {
-                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: chartFont } },
-                        x: { grid: { display: false }, ticks: { color: textColor, font: chartFont } }
+                        y: { 
+                            beginAtZero: true,
+                            max: 8,
+                            grid: { color: gridColor, drawBorder: false },
+                            ticks: { color: textColor, font: chartFont, stepSize: 2 }
+                        },
+                        x: { 
+                            grid: { display: false, drawBorder: false },
+                            ticks: { color: textColor, font: chartFont }
+                        }
                     }
                 }
             });
@@ -1345,15 +1374,17 @@
                     datasets: [{
                         label: 'Current',
                         data: [0.45, 0.24, 0.44, 0.2],
-                        backgroundColor: 'rgba(100, 255, 218, 0.2)',
-                        borderColor: lightBlueColor,
+                        backgroundColor: 'rgba(0, 153, 255, 0.2)',
+                        borderColor: '#0099ff',
                         borderWidth: 2,
-                        pointBackgroundColor: lightBlueColor
+                        pointBackgroundColor: '#0099ff',
+                        pointBorderColor: '#001f4d',
+                        pointRadius: 4
                     }, {
                         label: 'Threshold',
                         data: [1, 1, 1, 1],
                         backgroundColor: 'rgba(255, 107, 107, 0.1)',
-                        borderColor: redColor,
+                        borderColor: '#ff6b6b',
                         borderWidth: 1,
                         borderDash: [5, 5],
                         pointRadius: 0
@@ -1364,12 +1395,16 @@
                     maintainAspectRatio: false,
                     scales: {
                         r: {
-                            beginAtZero: true, max: 1.2, angleLines: { color: gridColor },
-                            grid: { color: gridColor }, ticks: { display: false },
-                            pointLabels: { color: textColor, font: chartFont }
+                            beginAtZero: true, max: 1.2, angleLines: { color: gridColor, lineWidth: 1 },
+                            grid: { color: gridColor, lineWidth: 1 }, 
+                            ticks: { display: false },
+                            pointLabels: { color: textColor, font: chartFont, padding: 10 }
                         }
                     },
-                    plugins: { legend: { display: false } }
+                    plugins: { 
+                        legend: { display: true, labels: { color: textColor, font: chartFont, boxWidth: 10 } },
+                        tooltip: { backgroundColor: 'rgba(0, 26, 61, 0.9)', titleColor: '#e6f1ff', bodyColor: '#e6f1ff' }
+                    }
                 }
             });
 
@@ -1610,7 +1645,7 @@
             let heatmapHTML = '';
             for (let i = 0; i < 64; i++) {
                 const risk = Math.random();
-                const color = risk >= 0.75 ? 'var(--accent-red)' : risk >= 0.5 ? 'var(--accent-gold)' : 'var(--accent-light-blue)';
+                const color = risk >= 0.75 ? '#ff6b6b' : risk >= 0.5 ? '#ffd700' : '#0099ff';
                 heatmapHTML += `<div class="heatmap-cell" style="background: ${color}; opacity: ${0.3 + risk * 0.7}" title="Risk: ${(risk * 100).toFixed(0)}%"></div>`;
             }
             heatmapGrid.innerHTML = heatmapHTML;
@@ -1745,5 +1780,9 @@
 
         document.addEventListener('DOMContentLoaded', init);
     </script>
+
+    <footer style="margin-top: 3rem; padding: 2rem; text-align: center; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 1.1rem;">
+        <p>Powered by: <a href="https://solutions.fixed.global" target="_blank" style="font-weight: bold; color: #0099ff; font-size: 1.3rem; text-decoration: none; transition: all 0.3s ease;">solutions.fixed.global</a></p>
+    </footer>
 </body>
 </html>
