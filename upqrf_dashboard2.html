@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPQRF - Unified Post-Quantum Resilience Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Theme: Deep Blue, Light Blue V, Gold Dots */
+            --bg-primary: #0a192f; /* Deep Blue Background */
+            --bg-secondary: #112240; /* Slightly lighter blue */
+            --bg-card: rgba(17, 34, 64, 0.85); /* Card background with transparency */
+            --bg-elevated: #1d3557;
+            
+            --border: #233554;
+            --border-active: #64ffda; /* Light Blue */
+
+            --text-primary: #e6f1ff;
+            --text-secondary: #8892b0;
+            --text-muted: #495670;
+
+            /* Accents from image description */
+            --accent-gold: #ffd700; /* Gold Dots */
+            --accent-light-blue: #64ffda; /* Light Blue V-pattern */
+            --accent-cyan: #64ffda; /* Map light blue to cyan for consistency */
+            --accent-green: #00ff88; /* Keep for status, but shift hue slightly to teal */
+            --accent-amber: #ffd700; /* Gold */
+            --accent-red: #ff6b6b; /* Softer red for contrast on dark blue */
+            
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-display);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Pattern: V-shapes and Dots */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Gradient V-shapes */
+            background: 
+                linear-gradient(135deg, transparent 40%, rgba(100, 255, 218, 0.03) 40%, rgba(100, 255, 218, 0.03) 45%, transparent 45%),
+                linear-gradient(225deg, transparent 40%, rgba(100, 255, 218, 0.03) 40%, rgba(100, 255, 218, 0.03) 45%, transparent 45%),
+                linear-gradient(45deg, transparent 40%, rgba(255, 215, 0, 0.03) 40%, rgba(255, 215, 0, 0.03) 45%, transparent 45%);
+            background-size: 80px 80px;
+            z-index: -2;
+        }
+
+        /* Radial dots overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 215, 0, 0.15) 1px, transparent 1px), radial-gradient(rgba(100, 255, 218, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px, 60px 60px;
+            background-position: 0 0, 20px 20px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-light-blue); }
+
+        .mono { font-family: var(--font-mono); }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 8px; /* Slightly sharper for 'technical' look */
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: var(--accent-light-blue);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        .nav-item:hover {
+            background: rgba(100, 255, 218, 0.05);
+            color: var(--accent-light-blue);
+        }
+        .nav-item.active {
+            background: rgba(100, 255, 218, 0.1);
+            border-left: 3px solid var(--accent-gold);
+            color: var(--text-primary);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: #ffdb3d;
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-light-blue);
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 4px;
+            border: 1px solid var(--accent-light-blue);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        /* Inputs */
+        .input-field {
+            background: rgba(10, 25, 47, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-light-blue);
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+        }
+
+        /* Table */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .data-table tr:hover td { background: rgba(100, 255, 218, 0.02); }
+
+        /* Range Slider */
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            outline: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            cursor: pointer;
+            border: 2px solid var(--bg-primary);
+        }
+        .slider::-webkit-slider-thumb:hover {
+            background: #ffdb3d;
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .toggle.active { background: var(--accent-light-blue); }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+        .toggle.active::after { left: 24px; background: var(--bg-primary); }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-critical { background: rgba(255, 107, 107, 0.15); color: var(--accent-red); }
+        .badge-warning { background: rgba(255, 215, 0, 0.15); color: var(--accent-gold); }
+        .badge-success { background: rgba(100, 255, 218, 0.15); color: var(--accent-light-blue); }
+        .badge-info { background: rgba(100, 255, 218, 0.1); color: var(--accent-light-blue); border: 1px solid rgba(100, 255, 218, 0.3); }
+
+        /* Animation */
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Heatmap */
+        .heatmap-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; transition: all 0.2s ease; cursor: pointer; }
+        .heatmap-cell:hover { transform: scale(1.2); z-index: 10; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                z-index: 1000;
+                transition: left 0.3s ease;
+                background: var(--bg-secondary) !important;
+            }
+            .sidebar.open { left: 0; }
+            .mobile-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+            .mobile-overlay.active { display: block; }
+            main { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar w-72 border-r border-[var(--border)] flex flex-col fixed h-full z-50 bg-[var(--bg-primary)]/80 backdrop-blur-lg">
+            <!-- Logo -->
+            <div class="p-6 border-b border-[var(--border)]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded flex items-center justify-center border border-[var(--accent-gold)]">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg tracking-tight text-[var(--text-primary)]">UPQRF</div>
+                        <div class="text-xs text-[var(--accent-light-blue)] mono">Post-Quantum Resilience</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider mb-3 px-3">Main</div>
+                
+                <div class="nav-item active" data-section="dashboard" onclick="navigateTo('dashboard')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <span>Executive Dashboard</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="inventory" onclick="navigateTo('inventory')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>CBOM Inventory</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="risk" onclick="navigateTo('risk')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Risk Engine</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="architecture" onclick="navigateTo('architecture')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span>Architecture</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="execution" onclick="navigateTo('execution')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        <span>Execution Tracking</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="governance" onclick="navigateTo('governance')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>Governance</span>
+                    </div>
+                </div>
+
+                <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider mt-6 mb-3 px-3">Tools</div>
+
+                <div class="nav-item" data-section="reporting" onclick="navigateTo('reporting')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                        <span>Reports</span>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-section="simulation" onclick="navigateTo('simulation')">
+                    <div class="flex items-center gap-3">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                        <span>Simulation</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border)]">
+                <div class="flex items-center gap-3 p-3 rounded bg-[var(--bg-card)]">
+                    <div class="w-8 h-8 rounded-full bg-[var(--accent-gold)] flex items-center justify-center text-sm font-bold text-[var(--bg-primary)]">Q</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium truncate">Quantigence</div>
+                        <div class="text-xs text-[var(--accent-light-blue)]">Threat Monitor Active</div>
+                    </div>
+                    <div class="w-2 h-2 rounded-full bg-[var(--accent-light-blue)] animate-pulse"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-72 md:ml-72">
+            <!-- Mobile Header -->
+            <header class="md:hidden fixed top-0 left-0 right-0 h-16 bg-[var(--bg-primary)]/90 backdrop-blur border-b border-[var(--border)] flex items-center px-4 z-40">
+                <button onclick="toggleSidebar()" class="p-2 rounded hover:bg-[var(--bg-elevated)]" aria-label="Toggle menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="ml-3 font-bold text-[var(--accent-gold)]">UPQRF Dashboard</div>
+            </header>
+
+            <!-- Top Bar -->
+            <div class="hidden md:flex h-16 bg-[var(--bg-primary)]/60 backdrop-blur border-b border-[var(--border)] items-center px-6 justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-4">
+                    <h1 class="text-lg font-semibold" id="sectionTitle">Executive Dashboard</h1>
+                    <span class="badge badge-info">Live</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span id="currentTime" class="mono">--:--:--</span>
+                    </div>
+                    <div class="w-px h-6 bg-[var(--border)]"></div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="text-[var(--text-secondary)]">Threat Horizon:</span>
+                        <span class="mono font-semibold text-[var(--accent-gold)]" id="threatHorizon">8</span>
+                        <span class="text-[var(--text-muted)]">years</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 pt-20 md:pt-6">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section active">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <!-- QARS Score -->
+                        <div class="card p-5 fade-in" style="animation-delay: 0.1s">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <div class="text-xs text-[var(--text-secondary)] uppercase tracking-wider mb-1">QARS Score</div>
+                                    <div class="text-3xl font-bold mono text-[var(--accent-light-blue)]" id="qarsScoreValue">0.00</div>
+                                </div>
+                                <div class="w-10 h-10 rounded flex items-center justify-center border border-[var(--accent-light-blue)]/30 bg-[var(--accent-light-blue)]/5">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light-blue)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 h-1 bg-[var(--border)] rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500 bg-[var(--accent-light-blue)]" id="qarsBar" style="width: 0%"></div>
+                                </div>
+                                <span class="text-xs text-[var(--text-muted)] mono" id="qarsStatus">Calculating...</span>
+                            </div>
+                        </div>
+
+                        <!-- Migration Readiness -->
+                        <div class="card p-5 fade-in" style="animation-delay: 0.2s">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <div class="text-xs text-[var(--text-secondary)] uppercase tracking-wider mb-1">Migration Readiness</div>
+                                    <div class="text-3xl font-bold mono text-[var(--accent-gold)]" id="readinessValue">0%</div>
+                                </div>
+                                <div class="w-10 h-10 rounded flex items-center justify-center border border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/5">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                </div>
+                            </div>
+                            <div class="text-sm text-[var(--text-secondary)] mono">
+                                <span id="pqAssets">0</span> / <span id="totalAssets">0</span> assets migrated
+                            </div>
+                        </div>
+
+                        <!-- Mosca Risk -->
+                        <div class="card p-5 fade-in" style="animation-delay: 0.3s">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <div class="text-xs text-[var(--text-secondary)] uppercase tracking-wider mb-1">Mosca Timeline Risk</div>
+                                    <div class="text-3xl font-bold mono" id="moscaValue">0.00</div>
+                                </div>
+                                <div class="w-10 h-10 rounded flex items-center justify-center border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/5">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-red)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                            </div>
+                            <span class="badge" id="moscaBadge">Calculating...</span>
+                        </div>
+
+                        <!-- Compliance Score -->
+                        <div class="card p-5 fade-in" style="animation-delay: 0.4s">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <div class="text-xs text-[var(--text-secondary)] uppercase tracking-wider mb-1">Compliance Score</div>
+                                    <div class="text-3xl font-bold mono text-[var(--accent-light-blue)]" id="complianceValue">0%</div>
+                                </div>
+                                <div class="w-10 h-10 rounded flex items-center justify-center border border-[var(--accent-light-blue)]/30 bg-[var(--accent-light-blue)]/5">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light-blue)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                            </div>
+                            <div class="text-sm text-[var(--text-secondary)] mono">
+                                <span id="compliantRegulations">0</span> / 5 regulations
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- QARS Gauge -->
+                        <div class="card p-6 fade-in" style="animation-delay: 0.5s">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Quantum Adjusted Risk Score</h3>
+                            <div class="flex justify-center">
+                                <canvas id="qarsGauge" width="200" height="200"></canvas>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <div class="text-4xl font-bold mono" id="qarsGaugeValue">0.00</div>
+                                <div class="text-sm text-[var(--text-muted)] mt-1" id="qarsRiskLevel">Calculating risk level...</div>
+                            </div>
+                            <div class="mt-6 grid grid-cols-3 gap-2 text-xs">
+                                <div class="text-center p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">Timeline</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="tComponent">0.00</div>
+                                </div>
+                                <div class="text-center p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">Sensitivity</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="sComponent">0.00</div>
+                                </div>
+                                <div class="text-center p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">Exposure</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="eComponent">0.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Algorithm Distribution -->
+                        <div class="card p-6 fade-in" style="animation-delay: 0.6s">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Algorithm Distribution</h3>
+                            <div class="flex justify-center">
+                                <canvas id="algorithmChart" width="200" height="200"></canvas>
+                            </div>
+                            <div class="mt-4 space-y-2 text-xs" id="algorithmLegend"></div>
+                        </div>
+
+                        <!-- Migration Status -->
+                        <div class="card p-6 fade-in" style="animation-delay: 0.7s">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Migration Status</h3>
+                            <canvas id="migrationChart" height="220"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- QERS & Cost Analysis -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <!-- QERS Radar -->
+                        <div class="card p-6 fade-in" style="animation-delay: 0.8s">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">IoT Encryption Resilience (QERS)</h3>
+                                <span class="badge badge-info">IoT</span>
+                            </div>
+                            <canvas id="qersRadar" height="260"></canvas>
+                            <div class="mt-4 grid grid-cols-4 gap-2 text-xs text-center">
+                                <div class="p-2 rounded bg-[var(--bg-primary)]">
+                                    <div class="text-[var(--text-muted)]">Latency</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="latencyValue">0ms</div>
+                                </div>
+                                <div class="p-2 rounded bg-[var(--bg-primary)]">
+                                    <div class="text-[var(--text-muted)]">Energy</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="energyValue">0mJ</div>
+                                </div>
+                                <div class="p-2 rounded bg-[var(--bg-primary)]">
+                                    <div class="text-[var(--text-muted)]">CPU</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="cpuValue">0%</div>
+                                </div>
+                                <div class="p-2 rounded bg-[var(--bg-primary)]">
+                                    <div class="text-[var(--text-muted)]">Loss</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="lossValue">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CARAF Cost Heatmap -->
+                        <div class="card p-6 fade-in" style="animation-delay: 0.9s">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">CARAF Risk Heatmap</h3>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="text-[var(--text-muted)]">Low</span>
+                                    <div class="flex gap-0.5">
+                                        <div class="w-4 h-4 rounded-sm bg-[var(--accent-light-blue)]"></div>
+                                        <div class="w-4 h-4 rounded-sm bg-[var(--accent-gold)]"></div>
+                                        <div class="w-4 h-4 rounded-sm bg-[var(--accent-red)]"></div>
+                                    </div>
+                                    <span class="text-[var(--text-muted)]">High</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-8 gap-1" id="heatmapGrid"></div>
+                            <div class="mt-4 flex justify-between text-xs text-[var(--text-muted)]">
+                                <span>Timeline Risk</span>
+                                <span>Cost Impact</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Priority Actions -->
+                    <div class="card p-6 fade-in" style="animation-delay: 1s">
+                        <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Priority Migration Actions</h3>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset ID</th>
+                                        <th>Algorithm</th>
+                                        <th>Location</th>
+                                        <th>QARS</th>
+                                        <th>Priority</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="priorityTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Inventory Section -->
+                <section id="inventory" class="section">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-[var(--text-primary)]">Cryptographic Bill of Materials</h2>
+                        <button class="btn-primary" onclick="addAsset()">Add Asset</button>
+                    </div>
+
+                    <!-- Inventory Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="card p-4">
+                            <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider">Total Assets</div>
+                            <div class="text-2xl font-bold mono text-[var(--accent-light-blue)]" id="invTotalAssets">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider">Classical</div>
+                            <div class="text-2xl font-bold mono text-[var(--accent-red)]" id="invClassical">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider">Hybrid</div>
+                            <div class="text-2xl font-bold mono text-[var(--accent-gold)]" id="invHybrid">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs text-[var(--text-muted)] uppercase tracking-wider">PQC-Ready</div>
+                            <div class="text-2xl font-bold mono text-[var(--accent-light-blue)]" id="invPQC">0</div>
+                        </div>
+                    </div>
+
+                    <!-- CBOM Table -->
+                    <div class="card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset ID</th>
+                                        <th>Algorithm</th>
+                                        <th>Library</th>
+                                        <th>Key Length</th>
+                                        <th>Location</th>
+                                        <th>Regulations</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cbomTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Risk Section -->
+                <section id="risk" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Risk Assessment Engine</h2>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <!-- Mosca Calculator -->
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Mosca's Inequality Calculator</h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Data Shelf-life (X) - years</label>
+                                    <input type="range" class="slider" id="moscaX" min="1" max="30" value="15" oninput="updateMosca()">
+                                    <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1 mono">
+                                        <span>1yr</span>
+                                        <span class="text-[var(--text-primary)] font-semibold" id="moscaXValue">15</span>
+                                        <span>30yr</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Migration Time (Y) - years</label>
+                                    <input type="range" class="slider" id="moscaY" min="1" max="15" value="5" oninput="updateMosca()">
+                                    <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1 mono">
+                                        <span>1yr</span>
+                                        <span class="text-[var(--text-primary)] font-semibold" id="moscaYValue">5</span>
+                                        <span>15yr</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Quantum Threat Horizon (Z) - years</label>
+                                    <input type="range" class="slider" id="moscaZ" min="5" max="20" value="8" oninput="updateMosca()">
+                                    <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1 mono">
+                                        <span>5yr</span>
+                                        <span class="text-[var(--accent-gold)] font-semibold" id="moscaZValue">8</span>
+                                        <span>20yr</span>
+                                    </div>
+                                </div>
+                                <div class="p-4 rounded border border-[var(--border)] bg-[var(--bg-primary)]">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs text-[var(--text-muted)]">Formula:</span>
+                                        <span class="mono text-xs text-[var(--accent-light-blue)]">T = (X + Y) / Z</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-[var(--text-secondary)]">Timeline Risk (T):</span>
+                                        <span class="text-2xl font-bold mono text-[var(--accent-gold)]" id="moscaResult">2.50</span>
+                                    </div>
+                                    <div class="mt-2 text-sm font-medium" id="moscaInterpretation"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QARS Weights -->
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">QARS Weight Configuration</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Timeline Weight (alpha): <span class="mono text-[var(--accent-light-blue)]" id="alphaValue">0.40</span></label>
+                                    <input type="range" class="slider" id="alpha" min="0" max="100" value="40" oninput="updateQARSWeights()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Sensitivity Weight (beta): <span class="mono text-[var(--accent-light-blue)]" id="betaValue">0.35</span></label>
+                                    <input type="range" class="slider" id="beta" min="0" max="100" value="35" oninput="updateQARSWeights()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Exposure Weight (gamma): <span class="mono text-[var(--accent-light-blue)]" id="gammaValue">0.25</span></label>
+                                    <input type="range" class="slider" id="gamma" min="0" max="100" value="25" oninput="updateQARSWeights()">
+                                </div>
+                                <div class="p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)] text-xs mono">
+                                    <span class="text-[var(--text-muted)]">Constraint: alpha + beta + gamma = </span>
+                                    <span class="font-semibold text-[var(--accent-gold)]" id="weightSum">1.00</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <h4 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">F-AHP Sensitivity Model</h4>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                        <span class="text-sm">Confidentiality Impact</span>
+                                        <select class="input-field w-32 text-sm" id="confidentialityLevel" onchange="calculateSensitivity()">
+                                            <option value="low">Low</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="high" selected>High</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                        <span class="text-sm">Regulatory Impact</span>
+                                        <select class="input-field w-32 text-sm" id="regulatoryLevel" onchange="calculateSensitivity()">
+                                            <option value="low">Low</option>
+                                            <option value="medium" selected>Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                        <span class="text-sm">Geopolitical Impact</span>
+                                        <select class="input-field w-32 text-sm" id="geopoliticalLevel" onchange="calculateSensitivity()">
+                                            <option value="low" selected>Low</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                    <div class="p-3 rounded border border-[var(--accent-gold)] bg-[var(--accent-gold)]/5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-sm text-[var(--text-secondary)]">Sensitivity Score (S):</span>
+                                            <span class="text-lg font-bold mono text-[var(--accent-gold)]" id="sensitivityScore">0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HNDL Exposure Model -->
+                    <div class="card p-6">
+                        <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">HNDL Exposure Risk Model</h3>
+                        <div class="text-xs text-[var(--text-muted)] mb-4 mono">E = (Harvestability x Accessibility x Persistence)^(1/3)</div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div>
+                                <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Harvestability</label>
+                                <input type="range" class="slider" id="harvestability" min="0" max="100" value="70" oninput="updateExposure()">
+                                <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1">
+                                    <span>Difficult</span>
+                                    <span class="mono font-semibold text-[var(--text-primary)]" id="harvestValue">0.70</span>
+                                    <span>Easy</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Accessibility</label>
+                                <input type="range" class="slider" id="accessibility" min="0" max="100" value="60" oninput="updateExposure()">
+                                <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1">
+                                    <span>Restricted</span>
+                                    <span class="mono font-semibold text-[var(--text-primary)]" id="accessValue">0.60</span>
+                                    <span>Public</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Persistence</label>
+                                <input type="range" class="slider" id="persistence" min="0" max="100" value="80" oninput="updateExposure()">
+                                <div class="flex justify-between text-xs text-[var(--text-muted)] mt-1">
+                                    <span>Ephemeral</span>
+                                    <span class="mono font-semibold text-[var(--text-primary)]" id="persistValue">0.80</span>
+                                    <span>Permanent</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-[var(--text-secondary)]">Exposure Risk (E):</span>
+                                <span class="text-2xl font-bold mono text-[var(--accent-gold)]" id="exposureScore">0.70</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Architecture Section -->
+                <section id="architecture" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Technical Architecture & Roadmap</h2>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Key Size Comparison (Log Scale)</h3>
+                            <canvas id="keySizeChart" height="260"></canvas>
+                        </div>
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Performance Impact</h3>
+                            <canvas id="perfChart" height="260"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Migration Timeline Projection</h3>
+                        <canvas id="timelineChart" height="150"></canvas>
+                    </div>
+                </section>
+
+                <!-- Execution Section -->
+                <section id="execution" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Execution Tracking</h2>
+
+                    <!-- Progress Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="card p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider">Phase 1: Discovery</span>
+                                <span class="badge badge-success">Complete</span>
+                            </div>
+                            <div class="w-full h-1 bg-[var(--border)] rounded-full">
+                                <div class="h-full bg-[var(--accent-light-blue)] rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="card p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider">Phase 2: Assessment</span>
+                                <span class="badge badge-warning">In Progress</span>
+                            </div>
+                            <div class="w-full h-1 bg-[var(--border)] rounded-full">
+                                <div class="h-full bg-[var(--accent-gold)] rounded-full" style="width: 68%"></div>
+                            </div>
+                        </div>
+                        <div class="card p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-[var(--text-secondary)] uppercase tracking-wider">Phase 3: Migration</span>
+                                <span class="badge badge-info">Planning</span>
+                            </div>
+                            <div class="w-full h-1 bg-[var(--border)] rounded-full">
+                                <div class="h-full bg-[var(--accent-light-blue)] rounded-full" style="width: 23%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Execution Table -->
+                    <div class="card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Milestone</th>
+                                        <th>Target Date</th>
+                                        <th>Status</th>
+                                        <th>Dependencies</th>
+                                        <th>Owner</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="executionTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Governance Section -->
+                <section id="governance" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Continuous Governance</h2>
+
+                    <div class="card p-6 mb-6">
+                        <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Regulatory Compliance Framework</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="flex items-center justify-between p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div>
+                                    <div class="font-medium text-[var(--text-primary)]">NSM-10</div>
+                                    <div class="text-xs text-[var(--text-muted)]">National Security Memorandum</div>
+                                </div>
+                                <div class="toggle active" data-regulation="nsm10" onclick="toggleRegulation(this)"></div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div>
+                                    <div class="font-medium text-[var(--text-primary)]">DORA</div>
+                                    <div class="text-xs text-[var(--text-muted)]">Digital Operational Resilience</div>
+                                </div>
+                                <div class="toggle active" data-regulation="dora" onclick="toggleRegulation(this)"></div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div>
+                                    <div class="font-medium text-[var(--text-primary)]">NIS2</div>
+                                    <div class="text-xs text-[var(--text-muted)]">Network & Information Security</div>
+                                </div>
+                                <div class="toggle active" data-regulation="nis2" onclick="toggleRegulation(this)"></div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div>
+                                    <div class="font-medium text-[var(--text-primary)]">SEC Cyber Rules</div>
+                                    <div class="text-xs text-[var(--text-muted)]">SEC Disclosure Requirements</div>
+                                </div>
+                                <div class="toggle" data-regulation="sec" onclick="toggleRegulation(this)"></div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div>
+                                    <div class="font-medium text-[var(--text-primary)]">CISA Guidance</div>
+                                    <div class="text-xs text-[var(--text-muted)]">Critical Infrastructure</div>
+                                </div>
+                                <div class="toggle active" data-regulation="cisa" onclick="toggleRegulation(this)"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Compliance Coverage</h3>
+                            <canvas id="complianceChart" height="260"></canvas>
+                        </div>
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Governance Scorecard</h3>
+                            <div class="space-y-4" id="governanceScorecard"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reporting Section -->
+                <section id="reporting" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Report Generation</h2>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Report Configuration</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Report Type</label>
+                                    <select class="input-field" id="reportType">
+                                        <option value="executive">Executive Summary</option>
+                                        <option value="technical">Technical Assessment</option>
+                                        <option value="compliance">Compliance Report</option>
+                                        <option value="full">Full Report</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Date Range</label>
+                                    <select class="input-field" id="dateRange">
+                                        <option value="current">Current State</option>
+                                        <option value="quarter">Last Quarter</option>
+                                        <option value="year">Last Year</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <input type="checkbox" id="includeQARS" checked class="accent-[var(--accent-gold)]">
+                                    <label for="includeQARS" class="text-sm">Include QARS Analysis</label>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <input type="checkbox" id="includeCBOM" checked class="accent-[var(--accent-gold)]">
+                                    <label for="includeCBOM" class="text-sm">Include CBOM Snapshot</label>
+                                </div>
+                                <div class="flex items-center gap-3 p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <input type="checkbox" id="includeRoadmap" checked class="accent-[var(--accent-gold)]">
+                                    <label for="includeRoadmap" class="text-sm">Include Migration Roadmap</label>
+                                </div>
+                                <button class="btn-primary w-full" onclick="generateReport()">Generate Report</button>
+                            </div>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Report Preview</h3>
+                            <div class="p-4 rounded bg-[var(--bg-primary)] h-80 overflow-y-auto mono text-xs border border-[var(--border)]" id="reportPreview">
+                                <div class="text-[var(--text-muted)]">Configure and generate a report to see the preview...</div>
+                            </div>
+                            <button class="btn-secondary w-full mt-4" onclick="downloadReport()">Download HTML Report</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Simulation Section -->
+                <section id="simulation" class="section">
+                    <h2 class="text-xl font-semibold mb-6 text-[var(--text-primary)]">Threat Simulation</h2>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Monte Carlo: Threat Horizon Uncertainty</h3>
+                            <div class="space-y-4 mb-4">
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Iterations</label>
+                                    <input type="range" class="slider" id="mcIterations" min="100" max="5000" value="1000" oninput="document.getElementById('mcIterValue').textContent = this.value">
+                                    <div class="text-right text-xs text-[var(--text-muted)] mono"><span id="mcIterValue">1000</span></div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Mean Horizon (years)</label>
+                                    <input type="range" class="slider" id="mcMean" min="5" max="15" value="8" oninput="document.getElementById('mcMeanValue').textContent = this.value">
+                                    <div class="text-right text-xs text-[var(--text-muted)] mono"><span id="mcMeanValue">8</span></div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Uncertainty (std dev)</label>
+                                    <input type="range" class="slider" id="mcStdDev" min="1" max="5" value="2" oninput="document.getElementById('mcStdValue').textContent = this.value">
+                                    <div class="text-right text-xs text-[var(--text-muted)] mono"><span id="mcStdValue">2</span></div>
+                                </div>
+                                <button class="btn-primary w-full" onclick="runMonteCarlo()">Run Simulation</button>
+                            </div>
+                            <canvas id="monteCarloChart" height="200"></canvas>
+                            <div class="mt-4 grid grid-cols-3 gap-2 text-xs text-center">
+                                <div class="p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">P(T < 1)</div>
+                                    <div class="font-semibold mono text-[var(--accent-light-blue)]" id="mcP5">--</div>
+                                </div>
+                                <div class="p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">Mean Z</div>
+                                    <div class="font-semibold mono text-[var(--accent-gold)]" id="mcMeanResult">--</div>
+                                </div>
+                                <div class="p-2 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                    <div class="text-[var(--text-muted)]">P(Critical)</div>
+                                    <div class="font-semibold mono text-[var(--accent-red)]" id="mcP95">--</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">Real-time Threat Evolution</h3>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="text-xs text-[var(--text-muted)]">Simulation running every 5 seconds</div>
+                                <div class="w-2 h-2 rounded-full bg-[var(--accent-gold)] animate-pulse"></div>
+                            </div>
+                            <canvas id="evolutionChart" height="200"></canvas>
+                            <div class="mt-4 p-3 rounded bg-[var(--bg-primary)] border border-[var(--border)]">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-[var(--text-muted)]">Threat Horizon Decay Rate (k):</span>
+                                    <span class="mono font-semibold text-[var(--accent-gold)]">0.1 yr/yr</span>
+                                </div>
+                                <div class="text-xs text-[var(--text-muted)] mt-1 mono">Z(t) = Z₀ - kt</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 mt-6">
+                        <h3 class="text-xs font-semibold mb-4 uppercase tracking-wider text-[var(--accent-gold)]">5-Year Financial Impact Projection</h3>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Annual Budget ($M)</label>
+                                <input type="number" class="input-field w-32" id="annualBudget" value="5" min="1" max="100">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[var(--text-secondary)] mb-2 uppercase tracking-wider">Risk Multiplier</label>
+                                <input type="number" class="input-field w-32" id="riskMultiplier" value="2.5" min="1" max="10" step="0.1">
+                            </div>
+                            <button class="btn-secondary mt-5" onclick="calculateFinancial()">Calculate</button>
+                        </div>
+                        <canvas id="financialChart" height="150"></canvas>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ===========================================
+        // DATA & STATE INITIALIZATION
+        // ===========================================
+        
+        let cbomData = [
+            { asset_id: "PAY-001", algorithm: "RSA-2048", library: "OpenSSL 1.1.1", key_length: 2048, location: "Payment Gateway", regulatory_scope: ["GDPR", "DORA"], migration_status: "Classical" },
+            { asset_id: "AUTH-001", algorithm: "RSA-4096", library: "OpenSSL 3.0", key_length: 4096, location: "Auth Service", regulatory_scope: ["NSM-10", "NIS2"], migration_status: "Hybrid" },
+            { asset_id: "VPN-001", algorithm: "ECDHE-P256", library: "OpenSSL 1.1.1", key_length: 256, location: "VPN Gateway", regulatory_scope: ["CISA"], migration_status: "Classical" },
+            { asset_id: "DB-001", algorithm: "AES-256-GCM", library: "Libsodium", key_length: 256, location: "Database Encryption", regulatory_scope: ["GDPR", "DORA"], migration_status: "PQC" },
+            { asset_id: "IOT-001", algorithm: "ECDSA-P256", library: "MbedTLS", key_length: 256, location: "IoT Gateway", regulatory_scope: ["NIS2"], migration_status: "Classical" },
+            { asset_id: "API-001", algorithm: "RSA-2048", library: "OpenSSL 1.1.1", key_length: 2048, location: "API Gateway", regulatory_scope: ["DORA", "SEC"], migration_status: "Hybrid" },
+            { asset_id: "MSG-001", algorithm: "ChaCha20", library: "Libsodium", key_length: 256, location: "Message Queue", regulatory_scope: ["GDPR"], migration_status: "PQC" },
+            { asset_id: "SIG-001", algorithm: "SHA-256", library: "OpenSSL 3.0", key_length: 256, location: "Document Signing", regulatory_scope: ["NSM-10", "SEC"], migration_status: "Classical" },
+            { asset_id: "KMS-001", algorithm: "RSA-4096", library: "AWS KMS", key_length: 4096, location: "Key Management", regulatory_scope: ["NSM-10", "DORA", "NIS2"], migration_status: "Hybrid" },
+            { asset_id: "BACKUP-001", algorithm: "AES-256-CBC", library: "OpenSSL 1.1.1", key_length: 256, location: "Backup System", regulatory_scope: ["GDPR", "DORA"], migration_status: "Classical" }
+        ];
+
+        let qersMetrics = {
+            latency: { measured: 45, maxAcceptable: 100 },
+            energy: { measured: 12, maxAcceptable: 50 },
+            cpu: { measured: 35, maxAcceptable: 80 },
+            packetLoss: { measured: 2, maxAcceptable: 10 }
+        };
+
+        let riskWeights = { alpha: 0.4, beta: 0.35, gamma: 0.25 };
+        const fuzzyValues = {
+            low: { l: 0.1, m: 0.2, u: 0.3 },
+            medium: { l: 0.3, m: 0.5, u: 0.7 },
+            high: { l: 0.7, m: 0.85, u: 1.0 }
+        };
+        let activeRegulations = { nsm10: true, dora: true, nis2: true, sec: false, cisa: true };
+        
+        // Chart instances
+        let qarsGaugeChart, algorithmChart, migrationChart, qersRadarChart, keySizeChart, perfChart, timelineChart, complianceChart, monteCarloChart, evolutionChart, financialChart;
+
+        // Simulation state
+        let evolutionInterval = null;
+        let simTime = 0;
+        let evolutionData = { labels: [], qars: [], horizon: [] };
+
+        // ===========================================
+        // CORE LOGIC (Identical to previous, just using new colors via CSS variables)
+        // ===========================================
+
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.section === sectionId) item.classList.add('active');
+            });
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            const titles = { dashboard: 'Executive Dashboard', inventory: 'CBOM Inventory', risk: 'Risk Assessment Engine', architecture: 'Technical Architecture', execution: 'Execution Tracking', governance: 'Continuous Governance', reporting: 'Report Generation', simulation: 'Threat Simulation' };
+            document.getElementById('sectionTitle').textContent = titles[sectionId] || 'Dashboard';
+            
+            document.querySelector('.sidebar').classList.remove('open');
+            document.getElementById('mobileOverlay').classList.remove('active');
+        }
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('open');
+            document.getElementById('mobileOverlay').classList.toggle('active');
+        }
+
+        function calculateMosca(X, Y, Z) {
+            const T = (X + Y) / Z;
+            return { T, Tnorm: Math.min(1, T), isImminent: T >= 1 };
+        }
+
+        function defuzzify(fuzzy) { return (fuzzy.l + fuzzy.m + fuzzy.u) / 3; }
+
+        function calculateSensitivityScore() {
+            const levels = { confidentialityLevel: 'confidentialityLevel', regulatoryLevel: 'regulatoryLevel', geopoliticalLevel: 'geopoliticalLevel' };
+            const conf = defuzzify(fuzzyValues[document.getElementById('confidentialityLevel').value]);
+            const reg = defuzzify(fuzzyValues[document.getElementById('regulatoryLevel').value]);
+            const geo = defuzzify(fuzzyValues[document.getElementById('geopoliticalLevel').value]);
+            return (0.4 * conf + 0.35 * reg + 0.25 * geo);
+        }
+
+        function calculateExposure(H, A, P) { return Math.pow(H * A * P, 1/3); }
+
+        function calculateQARS() {
+            const X = parseInt(document.getElementById('moscaX').value);
+            const Y = parseInt(document.getElementById('moscaY').value);
+            const Z = parseInt(document.getElementById('moscaZ').value);
+            const mosca = calculateMosca(X, Y, Z);
+            const T = Math.min(1, mosca.T);
+            const S = calculateSensitivityScore();
+            const H = parseInt(document.getElementById('harvestability').value) / 100;
+            const A = parseInt(document.getElementById('accessibility').value) / 100;
+            const P = parseInt(document.getElementById('persistence').value) / 100;
+            const E = calculateExposure(H, A, P);
+            return { QARS: Math.min(1, riskWeights.alpha * T + riskWeights.beta * S + riskWeights.gamma * E), T, S, E };
+        }
+
+        function calculateQERS() {
+            const latencyNorm = qersMetrics.latency.measured / qersMetrics.latency.maxAcceptable;
+            const energyNorm = qersMetrics.energy.measured / qersMetrics.energy.maxAcceptable;
+            const cpuNorm = qersMetrics.cpu.measured / qersMetrics.cpu.maxAcceptable;
+            const packetLossNorm = qersMetrics.packetLoss.measured / qersMetrics.packetLoss.maxAcceptable;
+            return { QERS: (latencyNorm + energyNorm + cpuNorm + packetLossNorm) / 4, latencyNorm, energyNorm, cpuNorm, packetLossNorm };
+        }
+
+        function calculateReadiness() {
+            const total = cbomData.length;
+            const pqc = cbomData.filter(a => a.migration_status === 'PQC').length;
+            const hybrid = cbomData.filter(a => a.migration_status === 'Hybrid').length;
+            return { total, pqc, hybrid, ready: pqc + hybrid, percentage: total > 0 ? Math.round((pqc + hybrid) / total * 100) : 0 };
+        }
+
+        function calculateComplianceScore() {
+            const activeRegs = Object.values(activeRegulations).filter(v => v).length;
+            const regulatedAssets = cbomData.filter(a => a.regulatory_scope.some(r => {
+                const regMap = { 'NSM-10': 'nsm10', 'DORA': 'dora', 'NIS2': 'nis2', 'SEC': 'sec', 'CISA': 'cisa' };
+                return activeRegulations[regMap[r]];
+            }));
+            const pqcRegulated = regulatedAssets.filter(a => a.migration_status === 'PQC' || a.migration_status === 'Hybrid').length;
+            return { activeCount: activeRegs, totalRegs: 5, score: regulatedAssets.length > 0 ? Math.round(pqcRegulated / regulatedAssets.length * 100) : 0 };
+        }
+
+        function updateMosca() {
+            const X = parseInt(document.getElementById('moscaX').value);
+            const Y = parseInt(document.getElementById('moscaY').value);
+            const Z = parseInt(document.getElementById('moscaZ').value);
+            document.getElementById('moscaXValue').textContent = X;
+            document.getElementById('moscaYValue').textContent = Y;
+            document.getElementById('moscaZValue').textContent = Z;
+            document.getElementById('threatHorizon').textContent = Z;
+            const mosca = calculateMosca(X, Y, Z);
+            document.getElementById('moscaResult').textContent = mosca.T.toFixed(2);
+            const interpDiv = document.getElementById('moscaInterpretation');
+            interpDiv.innerHTML = mosca.isImminent ? '<span class="text-[var(--accent-red)]">IMMINENT RISK: X + Y > Z - Migration window exceeded!</span>' : '<span class="text-[var(--accent-light-blue)]">DELAYED RISK: Time to prepare.</span>';
+            updateDashboard();
+        }
+
+        function updateQARSWeights() {
+            const alpha = parseInt(document.getElementById('alpha').value) / 100;
+            const beta = parseInt(document.getElementById('beta').value) / 100;
+            const gamma = parseInt(document.getElementById('gamma').value) / 100;
+            document.getElementById('alphaValue').textContent = alpha.toFixed(2);
+            document.getElementById('betaValue').textContent = beta.toFixed(2);
+            document.getElementById('gammaValue').textContent = gamma.toFixed(2);
+            document.getElementById('weightSum').textContent = (alpha + beta + gamma).toFixed(2);
+            riskWeights = { alpha, beta, gamma };
+            updateDashboard();
+        }
+
+        function calculateSensitivity() {
+            document.getElementById('sensitivityScore').textContent = calculateSensitivityScore().toFixed(2);
+            updateDashboard();
+        }
+
+        function updateExposure() {
+            const H = parseInt(document.getElementById('harvestability').value) / 100;
+            const A = parseInt(document.getElementById('accessibility').value) / 100;
+            const P = parseInt(document.getElementById('persistence').value) / 100;
+            document.getElementById('harvestValue').textContent = H.toFixed(2);
+            document.getElementById('accessValue').textContent = A.toFixed(2);
+            document.getElementById('persistValue').textContent = P.toFixed(2);
+            document.getElementById('exposureScore').textContent = calculateExposure(H, A, P).toFixed(2);
+            updateDashboard();
+        }
+
+        function toggleRegulation(el) {
+            activeRegulations[el.dataset.regulation] = !activeRegulations[el.dataset.regulation];
+            el.classList.toggle('active');
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const qars = calculateQARS();
+            const readiness = calculateReadiness();
+            const compliance = calculateComplianceScore();
+            const X = parseInt(document.getElementById('moscaX').value);
+            const Y = parseInt(document.getElementById('moscaY').value);
+            const Z = parseInt(document.getElementById('moscaZ').value);
+            const mosca = calculateMosca(X, Y, Z);
+
+            // Update KPIs
+            document.getElementById('qarsScoreValue').textContent = qars.QARS.toFixed(2);
+            const qarsBar = document.getElementById('qarsBar');
+            qarsBar.style.width = (qars.QARS * 100) + '%';
+            qarsBar.style.background = qars.QARS >= 0.75 ? 'var(--accent-red)' : qars.QARS >= 0.5 ? 'var(--accent-gold)' : 'var(--accent-light-blue)';
+            document.getElementById('qarsStatus').textContent = qars.QARS >= 0.75 ? 'Critical' : qars.QARS >= 0.5 ? 'Elevated' : 'Acceptable';
+            
+            document.getElementById('tComponent').textContent = qars.T.toFixed(2);
+            document.getElementById('sComponent').textContent = qars.S.toFixed(2);
+            document.getElementById('eComponent').textContent = qars.E.toFixed(2);
+
+            document.getElementById('readinessValue').textContent = readiness.percentage + '%';
+            document.getElementById('pqAssets').textContent = readiness.ready;
+            document.getElementById('totalAssets').textContent = readiness.total;
+
+            document.getElementById('moscaValue').textContent = mosca.T.toFixed(2);
+            const moscaBadge = document.getElementById('moscaBadge');
+            moscaBadge.className = 'badge ' + (mosca.isImminent ? 'badge-critical' : 'badge-success');
+            moscaBadge.textContent = mosca.isImminent ? 'Imminent Risk' : 'Delayed Risk';
+
+            document.getElementById('complianceValue').textContent = compliance.score + '%';
+            document.getElementById('compliantRegulations').textContent = compliance.activeCount;
+
+            document.getElementById('invTotalAssets').textContent = cbomData.length;
+            document.getElementById('invClassical').textContent = cbomData.filter(a => a.migration_status === 'Classical').length;
+            document.getElementById('invHybrid').textContent = cbomData.filter(a => a.migration_status === 'Hybrid').length;
+            document.getElementById('invPQC').textContent = cbomData.filter(a => a.migration_status === 'PQC').length;
+
+            document.getElementById('latencyValue').textContent = qersMetrics.latency.measured + 'ms';
+            document.getElementById('energyValue').textContent = qersMetrics.energy.measured + 'mJ';
+            document.getElementById('cpuValue').textContent = qersMetrics.cpu.measured + '%';
+            document.getElementById('lossValue').textContent = qersMetrics.packetLoss.measured + '%';
+
+            updateCharts();
+            updateTables();
+        }
+
+        function initCharts() {
+            const chartFont = { family: "'JetBrains Mono', monospace" };
+            const gridColor = 'rgba(35, 53, 84, 0.5)';
+            const textColor = '#8892b0';
+            const goldColor = '#ffd700';
+            const lightBlueColor = '#64ffda';
+            const redColor = '#ff6b6b';
+
+            // QARS Gauge
+            qarsGaugeChart = new Chart(document.getElementById('qarsGauge'), {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [0, 100],
+                        backgroundColor: [lightBlueColor, '#1d3557'],
+                        borderWidth: 0,
+                        circumference: 180,
+                        rotation: 270
+                    }]
+                },
+                options: { responsive: false, cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+            });
+
+            // Algorithm Distribution
+            algorithmChart = new Chart(document.getElementById('algorithmChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['RSA-2048', 'RSA-4096', 'ECDHE', 'AES-256', 'ECDSA', 'Other'],
+                    datasets: [{
+                        data: [30, 20, 15, 15, 10, 10],
+                        backgroundColor: [redColor, goldColor, lightBlueColor, '#00ff88', '#a855f7', '#6e7681'],
+                        borderWidth: 2,
+                        borderColor: '#112240'
+                    }]
+                },
+                options: { responsive: false, cutout: '60%', plugins: { legend: { display: false } } }
+            });
+
+            // Migration Status
+            migrationChart = new Chart(document.getElementById('migrationChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Classical', 'Hybrid', 'PQC-Ready'],
+                    datasets: [{
+                        label: 'Assets',
+                        data: [6, 3, 1],
+                        backgroundColor: [redColor, goldColor, lightBlueColor],
+                        borderRadius: 4,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: chartFont } },
+                        x: { grid: { display: false }, ticks: { color: textColor, font: chartFont } }
+                    }
+                }
+            });
+
+            // QERS Radar
+            qersRadarChart = new Chart(document.getElementById('qersRadar'), {
+                type: 'radar',
+                data: {
+                    labels: ['Latency', 'Energy', 'CPU Usage', 'Packet Loss'],
+                    datasets: [{
+                        label: 'Current',
+                        data: [0.45, 0.24, 0.44, 0.2],
+                        backgroundColor: 'rgba(100, 255, 218, 0.2)',
+                        borderColor: lightBlueColor,
+                        borderWidth: 2,
+                        pointBackgroundColor: lightBlueColor
+                    }, {
+                        label: 'Threshold',
+                        data: [1, 1, 1, 1],
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        borderColor: redColor,
+                        borderWidth: 1,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true, max: 1.2, angleLines: { color: gridColor },
+                            grid: { color: gridColor }, ticks: { display: false },
+                            pointLabels: { color: textColor, font: chartFont }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Key Size Chart
+            keySizeChart = new Chart(document.getElementById('keySizeChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['RSA-2048', 'ML-KEM-768', 'RSA-4096', 'ML-KEM-1024', 'ECDSA-P256', 'ML-DSA-65'],
+                    datasets: [{
+                        label: 'Public Key (bytes)',
+                        data: [256, 1184, 512, 1568, 64, 1952],
+                        backgroundColor: [redColor, lightBlueColor, redColor, lightBlueColor, goldColor, lightBlueColor],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { type: 'logarithmic', grid: { color: gridColor }, ticks: { color: textColor, font: chartFont } },
+                        x: { grid: { display: false }, ticks: { color: textColor, font: chartFont, maxRotation: 45 } }
+                    }
+                }
+            });
+
+            // Performance Chart
+            perfChart = new Chart(document.getElementById('perfChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Key Gen', 'Encap', 'Decap', 'Sign', 'Verify'],
+                    datasets: [{
+                        label: 'RSA-2048',
+                        data: [100, 100, 100, 100, 100],
+                        backgroundColor: redColor,
+                        borderRadius: 4
+                    }, {
+                        label: 'ML-KEM',
+                        data: [85, 120, 95, 90, 110],
+                        backgroundColor: lightBlueColor,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor, font: chartFont } } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: chartFont } },
+                        x: { grid: { display: false }, ticks: { color: textColor, font: chartFont } }
+                    }
+                }
+            });
+
+            // Timeline Chart
+            timelineChart = new Chart(document.getElementById('timelineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [
+                        { label: 'Classical', data: [60, 45, 30, 20, 10, 5, 0], borderColor: redColor, backgroundColor: 'rgba(255, 107, 107, 0.1)', fill: true, tension: 0.4 },
+                        { label: 'Hybrid', data: [30, 35, 40, 35, 25, 15, 10], borderColor: goldColor, backgroundColor: 'rgba(255, 215, 0, 0.1)', fill: true, tension: 0.4 },
+                        { label: 'PQC', data: [10, 20, 30, 45, 65, 80, 90], borderColor: lightBlueColor, backgroundColor: 'rgba(100, 255, 218, 0.1)', fill: true, tension: 0.4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor, font: chartFont } } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: textColor, callback: v => v + '%' } },
+                        x: { grid: { display: false }, ticks: { color: textColor } }
+                    }
+                }
+            });
+
+            // Compliance Chart
+            complianceChart = new Chart(document.getElementById('complianceChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['NSM-10', 'DORA', 'NIS2', 'SEC', 'CISA'],
+                    datasets: [
+                        { label: 'Compliant', data: [45, 67, 55, 30, 80], backgroundColor: lightBlueColor, borderRadius: 4 },
+                        { label: 'Non-Compliant', data: [55, 33, 45, 70, 20], backgroundColor: redColor, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { color: textColor } },
+                        y: { stacked: true, beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: textColor, callback: v => v + '%' } }
+                    }
+                }
+            });
+
+            // Evolution Chart
+            evolutionChart = new Chart(document.getElementById('evolutionChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'QARS', data: [], borderColor: redColor, yAxisID: 'y', tension: 0.3 },
+                        { label: 'Threat Horizon', data: [], borderColor: lightBlueColor, yAxisID: 'y1', tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
+                    scales: {
+                        y: { type: 'linear', position: 'left', beginAtZero: true, max: 1, grid: { color: gridColor }, ticks: { color: textColor } },
+                        y1: { type: 'linear', position: 'right', beginAtZero: true, max: 20, grid: { display: false }, ticks: { color: lightBlueColor } },
+                        x: { grid: { display: false }, ticks: { color: textColor } }
+                    }
+                }
+            });
+
+            // Monte Carlo Chart
+            monteCarloChart = new Chart(document.getElementById('monteCarloChart'), {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Frequency', data: [], backgroundColor: lightBlueColor, borderRadius: 2 }] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } },
+                        x: { grid: { display: false }, ticks: { color: textColor, maxRotation: 0 } }
+                    }
+                }
+            });
+
+            // Financial Chart
+            financialChart = new Chart(document.getElementById('financialChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                    datasets: [
+                        { label: 'Projected Cost', data: [5, 8, 12, 10, 6], backgroundColor: goldColor, borderRadius: 4 },
+                        { label: 'Budget', data: [5, 5, 5, 5, 5], backgroundColor: lightBlueColor, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, callback: v => '$' + v + 'M' } },
+                        x: { grid: { display: false }, ticks: { color: textColor } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            if (!qarsGaugeChart) return;
+            const qars = calculateQARS();
+            
+            const qarsColor = qars.QARS >= 0.75 ? '#ff6b6b' : qars.QARS >= 0.5 ? '#ffd700' : '#64ffda';
+            qarsGaugeChart.data.datasets[0].data = [qars.QARS * 100, 100 - qars.QARS * 100];
+            qarsGaugeChart.data.datasets[0].backgroundColor = [qarsColor, '#1d3557'];
+            qarsGaugeChart.update('none');
+
+            document.getElementById('qarsGaugeValue').textContent = qars.QARS.toFixed(2);
+            document.getElementById('qarsRiskLevel').textContent = qars.QARS >= 0.75 ? 'Critical Risk' : qars.QARS >= 0.5 ? 'Elevated Risk' : 'Acceptable Risk';
+
+            const classical = cbomData.filter(a => a.migration_status === 'Classical').length;
+            const hybrid = cbomData.filter(a => a.migration_status === 'Hybrid').length;
+            const pqc = cbomData.filter(a => a.migration_status === 'PQC').length;
+            migrationChart.data.datasets[0].data = [classical, hybrid, pqc];
+            migrationChart.update('none');
+
+            const qers = calculateQERS();
+            qersRadarChart.data.datasets[0].data = [qers.latencyNorm, qers.energyNorm, qers.cpuNorm, qers.packetLossNorm];
+            qersRadarChart.update('none');
+        }
+
+        function updateTables() {
+            // Priority Table
+            const priorityTable = document.getElementById('priorityTable');
+            const qars = calculateQARS();
+            const assets = cbomData.map(asset => ({ ...asset, qars: Math.min(1, qars.QARS + (Math.random() * 0.4 - 0.2)) })).sort((a, b) => b.qars - a.qars).slice(0, 5);
+            priorityTable.innerHTML = assets.map(asset => {
+                const p = asset.qars >= 0.75 ? 'critical' : asset.qars >= 0.5 ? 'warning' : 'success';
+                const pLabel = p === 'critical' ? 'Immediate' : p === 'warning' ? 'Planned' : 'Routine';
+                return `<tr><td class="mono">${asset.asset_id}</td><td>${asset.algorithm}</td><td>${asset.location}</td><td><span class="mono font-semibold text-[var(--accent-gold)]">${asset.qars.toFixed(2)}</span></td><td><span class="badge badge-${p}">${pLabel}</span></td><td><button class="btn-secondary text-xs py-1 px-3">Details</button></td></tr>`;
+            }).join('');
+
+            // CBOM Table
+            const cbomTable = document.getElementById('cbomTable');
+            cbomTable.innerHTML = cbomData.map(asset => {
+                const sBadge = asset.migration_status === 'PQC' ? 'success' : asset.migration_status === 'Hybrid' ? 'warning' : 'critical';
+                return `<tr>
+                    <td class="mono font-medium text-[var(--accent-light-blue)]">${asset.asset_id}</td>
+                    <td>${asset.algorithm}</td>
+                    <td class="text-sm text-[var(--text-secondary)]">${asset.library}</td>
+                    <td class="mono">${asset.key_length}</td>
+                    <td>${asset.location}</td>
+                    <td><div class="flex flex-wrap gap-1">${asset.regulatory_scope.map(r => `<span class="badge badge-info text-xs">${r}</span>`).join('')}</div></td>
+                    <td><span class="badge badge-${sBadge}">${asset.migration_status}</span></td>
+                    <td><button class="text-[var(--accent-light-blue)] hover:underline text-sm mr-2">Edit</button><button class="text-[var(--accent-red)] hover:underline text-sm">Delete</button></td>
+                </tr>`;
+            }).join('');
+
+            // Execution Table
+            const executionTable = document.getElementById('executionTable');
+            const milestones = [
+                { name: 'Complete CBOM Discovery', date: '2024-Q1', status: 'Complete', deps: '-', owner: 'Security Team' },
+                { name: 'Risk Assessment Phase 1', date: '2024-Q2', status: 'Complete', deps: 'CBOM', owner: 'Risk Team' },
+                { name: 'Pilot Migration - Auth Services', date: '2024-Q3', status: 'In Progress', deps: 'Assessment', owner: 'DevOps' },
+                { name: 'Vendor PQC Compatibility Audit', date: '2024-Q4', status: 'Planned', deps: 'Pilot', owner: 'Procurement' },
+                { name: 'Full Payment Gateway Migration', date: '2025-Q1', status: 'Planned', deps: 'Audit', owner: 'DevOps' }
+            ];
+            executionTable.innerHTML = milestones.map(m => {
+                const sBadge = m.status === 'Complete' ? 'success' : m.status === 'In Progress' ? 'warning' : 'info';
+                return `<tr><td class="font-medium">${m.name}</td><td class="mono text-[var(--accent-gold)]">${m.date}</td><td><span class="badge badge-${sBadge}">${m.status}</span></td><td class="text-[var(--text-muted)]">${m.deps}</td><td>${m.owner}</td></tr>`;
+            }).join('');
+
+            // Governance Scorecard
+            const govScorecard = document.getElementById('governanceScorecard');
+            const govItems = [{ name: 'Policy Documentation', score: 95 }, { name: 'Executive Oversight', score: 88 }, { name: 'Vendor Management', score: 72 }, { name: 'Training Completion', score: 64 }, { name: 'Audit Readiness', score: 91 }];
+            govScorecard.innerHTML = govItems.map(item => `
+                <div class="flex items-center justify-between">
+                    <span class="text-sm">${item.name}</span>
+                    <div class="flex items-center gap-2">
+                        <div class="w-32 h-1 bg-[var(--border)] rounded-full overflow-hidden">
+                            <div class="h-full rounded-full ${item.score >= 80 ? 'bg-[var(--accent-light-blue)]' : item.score >= 60 ? 'bg-[var(--accent-gold)]' : 'bg-[var(--accent-red)]'}" style="width: ${item.score}%"></div>
+                        </div>
+                        <span class="mono text-xs w-10 text-right">${item.score}%</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Heatmap
+            const heatmapGrid = document.getElementById('heatmapGrid');
+            let heatmapHTML = '';
+            for (let i = 0; i < 64; i++) {
+                const risk = Math.random();
+                const color = risk >= 0.75 ? 'var(--accent-red)' : risk >= 0.5 ? 'var(--accent-gold)' : 'var(--accent-light-blue)';
+                heatmapHTML += `<div class="heatmap-cell" style="background: ${color}; opacity: ${0.3 + risk * 0.7}" title="Risk: ${(risk * 100).toFixed(0)}%"></div>`;
+            }
+            heatmapGrid.innerHTML = heatmapHTML;
+        }
+
+        function runMonteCarlo() {
+            const iterations = parseInt(document.getElementById('mcIterations').value);
+            const mean = parseInt(document.getElementById('mcMean').value);
+            const stdDev = parseInt(document.getElementById('mcStdDev').value);
+            const results = [];
+            for (let i = 0; i < iterations; i++) {
+                const u1 = Math.random(), u2 = Math.random();
+                const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+                const value = mean + z * stdDev;
+                if (value > 0 && value < 20) results.push(value);
+            }
+            const bins = 20, min = 0, max = 20, binWidth = (max - min) / bins;
+            const histogram = new Array(bins).fill(0);
+            results.forEach(v => { const idx = Math.min(bins - 1, Math.floor((v - min) / binWidth)); histogram[idx]++; });
+            const maxCount = Math.max(...histogram);
+            const normalized = histogram.map(v => v / maxCount * 100);
+            const labels = Array.from({ length: bins }, (_, i) => (min + i * binWidth).toFixed(1));
+            
+            monteCarloChart.data.labels = labels;
+            monteCarloChart.data.datasets[0].data = normalized;
+            monteCarloChart.update();
+
+            const sorted = results.sort((a, b) => a - b);
+            const meanResult = results.reduce((a, b) => a + b, 0) / results.length;
+            const X = parseInt(document.getElementById('moscaX').value);
+            const Y = parseInt(document.getElementById('moscaY').value);
+            const criticalZ = (X + Y);
+            const pCritical = results.filter(r => r < criticalZ).length / results.length;
+
+            document.getElementById('mcP5').textContent = (sorted[Math.floor(results.length * 0.05)] || 0).toFixed(1);
+            document.getElementById('mcMeanResult').textContent = meanResult.toFixed(1);
+            document.getElementById('mcP95').textContent = (pCritical * 100).toFixed(1) + '%';
+        }
+
+        function calculateFinancial() {
+            const budget = parseFloat(document.getElementById('annualBudget').value) || 5;
+            const multiplier = parseFloat(document.getElementById('riskMultiplier').value) || 2.5;
+            const yearCosts = [budget * 1.0, budget * 1.3, budget * multiplier * 0.8, budget * multiplier * 0.6, budget * 0.8].map(c => Math.round(c * 10) / 10);
+            financialChart.data.datasets[1].data = [budget, budget, budget, budget, budget];
+            financialChart.data.datasets[0].data = yearCosts;
+            financialChart.update();
+        }
+
+        function startEvolution() {
+            evolutionInterval = setInterval(() => {
+                simTime++;
+                const Z0 = 8; // Initial
+                const k = 0.1;
+                const Zt = Math.max(1, Z0 - k * simTime);
+                document.getElementById('moscaZ').value = Math.round(Zt);
+                document.getElementById('moscaZValue').textContent = Math.round(Zt);
+                document.getElementById('threatHorizon').textContent = Math.round(Zt);
+                
+                const qars = calculateQARS();
+                evolutionData.labels.push(simTime + 's');
+                evolutionData.qars.push(qars.QARS);
+                evolutionData.horizon.push(Zt);
+
+                if (evolutionData.labels.length > 20) {
+                    evolutionData.labels.shift();
+                    evolutionData.qars.shift();
+                    evolutionData.horizon.shift();
+                }
+
+                evolutionChart.data.labels = [...evolutionData.labels];
+                evolutionChart.data.datasets[0].data = [...evolutionData.qars];
+                evolutionChart.data.datasets[1].data = [...evolutionData.horizon];
+                evolutionChart.update('none');
+                updateDashboard();
+
+                if (Zt <= 1) {
+                    simTime = 0;
+                    document.getElementById('moscaZ').value = Z0;
+                    document.getElementById('moscaZValue').textContent = Z0;
+                    evolutionData = { labels: [], qars: [], horizon: [] };
+                }
+            }, 5000);
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const qars = calculateQARS();
+            const readiness = calculateReadiness();
+            const compliance = calculateComplianceScore();
+            
+            let report = `<!DOCTYPE html><html><head><title>UPQRF Report</title><style>body{font-family:sans-serif;padding:40px;background:#f8f9fa;} h1{color:#0a192f;} .metric{display:inline-block;padding:15px;background:white;border-radius:8px;margin:5px;box-shadow:0 2px 4px rgba(0,0,0,0.1);} table{width:100%;border-collapse:collapse;background:white;} th,td{padding:10px;border:1px solid #ddd;}</style></head><body>
+            <h1>UPQRF Assessment Report</h1>
+            <p>Generated: ${new Date().toLocaleString()}</p>
+            <div class="metric"><strong>QARS Score:</strong> ${qars.QARS.toFixed(2)}</div>
+            <div class="metric"><strong>Readiness:</strong> ${readiness.percentage}%</div>
+            <div class="metric"><strong>Compliance:</strong> ${compliance.score}%</div>
+            <h2>CBOM Snapshot</h2>
+            <table><tr><th>Asset</th><th>Algorithm</th><th>Status</th></tr>${cbomData.map(a => `<tr><td>${a.asset_id}</td><td>${a.algorithm}</td><td>${a.migration_status}</td></tr>`).join('')}</table>
+            </body></html>`;
+            
+            document.getElementById('reportPreview').textContent = report;
+        }
+
+        function downloadReport() {
+            const content = document.getElementById('reportPreview').textContent;
+            if (content.includes('Configure')) generateReport();
+            const blob = new Blob([document.getElementById('reportPreview').textContent], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `upqrf_report_${new Date().toISOString().split('T')[0]}.html`;
+            a.click();
+        }
+
+        function addAsset() {
+            const newId = 'ASSET-' + String(cbomData.length + 1).padStart(3, '0');
+            cbomData.push({ asset_id: newId, algorithm: 'RSA-2048', library: 'OpenSSL 3.0', key_length: 2048, location: 'New Asset', regulatory_scope: ['GDPR'], migration_status: 'Classical' });
+            updateDashboard();
+        }
+
+        function updateTime() { document.getElementById('currentTime').textContent = new Date().toLocaleTimeString(); }
+
+        function init() {
+            initCharts();
+            updateMosca();
+            calculateSensitivity();
+            updateExposure();
+            updateDashboard();
+            updateTime();
+            setInterval(updateTime, 1000);
+            startEvolution();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

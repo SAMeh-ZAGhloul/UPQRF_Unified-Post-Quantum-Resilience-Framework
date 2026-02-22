@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPQRF - Unified Post-Quantum Resilience Framework</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1f2937;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid var(--accent-cyan);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.2);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .threat-timer {
+            text-align: right;
+        }
+
+        .threat-timer .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .threat-timer .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-red);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--bg-secondary);
+            padding: 0.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 85px;
+            z-index: 999;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .nav-btn.active {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent-cyan);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Status Indicators */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-critical { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+        .status-warning { background: rgba(245, 158, 11, 0.2); color: var(--accent-yellow); }
+        .status-success { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .status-info { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .slider-container {
+            margin: 1rem 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg-tertiary);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-tertiary);
+            color: var(--accent-cyan);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .editable {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            padding: 0.25rem 0.5rem;
+            color: var(--text-primary);
+            border-radius: 4px;
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            background: var(--bg-tertiary);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        .chart-container.large {
+            height: 400px;
+        }
+
+        /* Gauge */
+        .gauge-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-value .number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+
+        .gauge-value .label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Heatmap */
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            margin: 1rem 0;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+
+        /* Section Visibility */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--bg-tertiary);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-cyan);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        /* Formula Display */
+        .formula {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transition: width 0.5s;
+            border-radius: 4px;
+        }
+
+        /* Priority Tags */
+        .priority {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .priority-immediate { background: var(--accent-red); color: white; }
+        .priority-planned { background: var(--accent-yellow); color: black; }
+        .priority-routine { background: var(--accent-green); color: white; }
+
+        /* Report Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 900px;
+            width: 100%;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: var(--accent-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .nav-container {
+                flex-wrap: nowrap;
+                overflow-x: scroll;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        /* Animations */
+        @keyframes scan {
+            0% { background-position: -100% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .scanning {
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.1), transparent);
+            background-size: 200% 100%;
+            animation: scan 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">Q</div>
+                <div class="logo-text">
+                    <h1>UPQRF Dashboard</h1>
+                    <p>Unified Post-Quantum Resilience Framework</p>
+                </div>
+            </div>
+            <div class="threat-timer">
+                <div class="label">Quantum Threat Horizon (Z)</div>
+                <div class="value" id="threatTimer">8.5 years</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Executive Dashboard</button>
+            <button class="nav-btn" onclick="showSection('cbom')">📋 CBOM Inventory</button>
+            <button class="nav-btn" onclick="showSection('risk-engine')">⚠️ Risk Engine (QARS)</button>
+            <button class="nav-btn" onclick="showSection('caraf')">💰 CARAF Model</button>
+            <button class="nav-btn" onclick="showSection('qers')">📡 QERS (IoT)</button>
+            <button class="nav-btn" onclick="showSection('governance')">🏛️ Governance</button>
+            <button class="nav-btn" onclick="showSection('reporting')">📈 Reporting</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Executive Dashboard -->
+        <section id="dashboard" class="section active">
+            <div class="grid grid-4">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🎯 QARS Score</span>
+                        <span class="status status-critical" id="qarsStatus">CRITICAL</span>
+                    </div>
+                    <div class="gauge-container">
+                        <canvas id="qarsGauge"></canvas>
+                        <div class="gauge-value">
+                            <div class="number" id="qarsValue">0.82</div>
+                            <div class="label">Risk Level</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 Migration Readiness</span>
+                        <span class="status status-warning">IN PROGRESS</span>
+                    </div>
+                    <div class="card-value" id="readinessValue">34%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="readinessBar" style="width: 34%"></div>
+                    </div>
+                    <p class="card-subtitle">Assets migrated to PQC/Hybrid</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⏱️ Mosca Status</span>
+                        <span class="status status-critical" id="moscaStatus">VIOLATION</span>
+                    </div>
+                    <div class="card-value" id="moscaRatio">1.24</div>
+                    <p class="card-subtitle">X + Y > Z Ratio (T_norm)</p>
+                    <div class="formula" style="font-size: 0.8rem;">
+                        X=10Yrs | Y=4Yrs | Z=8.5Yrs
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📜 Compliance</span>
+                        <span class="status status-warning">PARTIAL</span>
+                    </div>
+                    <div class="card-value" id="complianceValue">67%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="complianceBar" style="width: 67%"></div>
+                    </div>
+                    <p class="card-subtitle">Regulatory Coverage</p>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📈 Migration Progress</span>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="migrationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🥧 Algorithm Distribution</span>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="algorithmChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🔥 CARAF Risk Heatmap</span>
+                    </div>
+                    <div id="carafHeatmap"></div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.8rem;">
+                        <span>Low Cost / Long Time</span>
+                        <span>High Cost / Short Time</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🏛️ Regulatory Coverage</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="regulatoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CBOM Section -->
+        <section id="cbom" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📋 Cryptographic Bill of Materials</span>
+                    <button class="btn btn-primary" onclick="addAsset()">+ Add Asset</button>
+                </div>
+                <div class="table-container">
+                    <table id="cbomTable">
+                        <thead>
+                            <tr>
+                                <th>Asset ID</th>
+                                <th>Algorithm</th>
+                                <th>Library</th>
+                                <th>Key Length</th>
+                                <th>Location</th>
+                                <th>Regulatory Scope</th>
+                                <th>Status</th>
+                                <th>QARS</th>
+                                <th>Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cbomBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">PQC vs Classical</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="pqcComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Migration Status</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="migrationStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Key Length Distribution</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="keyLengthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk Engine Section -->
+        <section id="risk-engine" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⚠️ QARS Calculator</span>
+                    </div>
+                    
+                    <h4 style="color: var(--accent-cyan); margin: 1rem 0;">Mosca Parameters</h4>
+                    <div class="input-group">
+                        <label>Data Shelf-life X (years)</label>
+                        <input type="number" id="xValue" value="10" min="0" max="50" step="0.5" onchange="calculateQARS()">
+                    </div>
+                    <div class="input-group">
+                        <label>Migration Time Y (years)</label>
+                        <input type="number" id="yValue" value="4" min="0" max="20" step="0.5" onchange="calculateQARS()">
+                    </div>
+                    <div class="input-group">
+                        <label>Quantum Horizon Z (years)</label>
+                        <input type="number" id="zValue" value="8.5" min="1" max="30" step="0.5" onchange="calculateQARS()">
+                    </div>
+
+                    <div class="formula">
+                        T = min(1, (X + Y) / Z) = <span id="tValue">0.82</span>
+                    </div>
+
+                    <h4 style="color: var(--accent-cyan); margin: 1rem 0;">F-AHP Sensitivity</h4>
+                    <div class="input-group">
+                        <label>Confidentiality Level</label>
+                        <select id="confidentiality" onchange="calculateQARS()">
+                            <option value="low">Low (0.2)</option>
+                            <option value="medium" selected>Medium (0.5)</option>
+                            <option value="high">High (0.85)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Regulatory Impact</label>
+                        <select id="regulatory" onchange="calculateQARS()">
+                            <option value="low">Low (0.2)</option>
+                            <option value="medium">Medium (0.5)</option>
+                            <option value="high" selected>High (0.85)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Geopolitical Factor</label>
+                        <select id="geopolitical" onchange="calculateQARS()">
+                            <option value="low" selected>Low (0.2)</option>
+                            <option value="medium">Medium (0.5)</option>
+                            <option value="high">High (0.85)</option>
+                        </select>
+                    </div>
+
+                    <h4 style="color: var(--accent-cyan); margin: 1rem 0;">HNDL Exposure</h4>
+                    <div class="input-group">
+                        <label>Harvestability (0-1)</label>
+                        <input type="range" class="slider" id="harvestability" min="0" max="1" step="0.1" value="0.7" oninput="calculateQARS()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="harvestVal">0.7</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Accessibility (0-1)</label>
+                        <input type="range" class="slider" id="accessibility" min="0" max="1" step="0.1" value="0.8" oninput="calculateQARS()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="accessVal">0.8</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Persistence (0-1)</label>
+                        <input type="range" class="slider" id="persistence" min="0" max="1" step="0.1" value="0.9" oninput="calculateQARS()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="persistVal">0.9</div>
+                    </div>
+
+                    <div class="formula">
+                        E = (H × A × P) / 3 = <span id="eValue">0.80</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 QARS Composition</span>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="qarsCompositionChart"></canvas>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <h4 style="color: var(--accent-cyan); margin-bottom: 1rem;">Final QARS Calculation</h4>
+                        <div class="formula" style="font-size: 1.1rem;">
+                            QARS = αT + βS + γE
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0; text-align: center;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">α (Timeline)</div>
+                                <div style="font-size: 1.2rem; color: var(--accent-cyan);">0.40</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">β (Sensitivity)</div>
+                                <div style="font-size: 1.2rem; color: var(--accent-purple);">0.35</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">γ (Exposure)</div>
+                                <div style="font-size: 1.2rem; color: var(--accent-green);">0.25</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: var(--bg-primary); border-radius: 8px; margin-top: 1rem;">
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">Final Score</div>
+                            <div style="font-size: 3rem; font-weight: bold; color: var(--accent-red);" id="finalQars">0.82</div>
+                            <div style="font-size: 0.9rem; color: var(--accent-red); margin-top: 0.5rem;" id="qarsVerdict">IMMEDIATE MIGRATION REQUIRED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARAF Section -->
+        <section id="caraf" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">💰 CARAF Cost Simulator</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Hardware Upgrade Cost ($M)</label>
+                        <input type="range" class="slider" id="hwCost" min="0" max="50" step="1" value="15" oninput="updateCARAF()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="hwCostVal">$15M</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Refactoring Cost ($M)</label>
+                        <input type="range" class="slider" id="refactorCost" min="0" max="50" step="1" value="25" oninput="updateCARAF()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="refactorCostVal">$25M</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Vendor Dependency Cost ($M)</label>
+                        <input type="range" class="slider" id="vendorCost" min="0" max="30" step="1" value="10" oninput="updateCARAF()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="vendorCostVal">$10M</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Timeline Factor (Years)</label>
+                        <input type="range" class="slider" id="timelineFactor" min="1" max="10" step="0.5" value="4" oninput="updateCARAF()">
+                        <div style="text-align: center; color: var(--accent-cyan);" id="timelineVal">4 Years</div>
+                    </div>
+
+                    <div class="formula">
+                        Risk_CARAF = Timeline × Total_Cost
+                    </div>
+
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Total Cost:</span>
+                            <span style="color: var(--accent-cyan); font-weight: bold;" id="totalCost">$50M</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Timeline Pressure:</span>
+                            <span style="color: var(--accent-yellow); font-weight: bold;" id="timePressure">High</span>
+                        </div>
+                        <div style="border-top: 1px solid var(--border-color); margin: 1rem 0; padding-top: 1rem; display: flex; justify-content: space-between;">
+                            <span>CARAF Risk Score:</span>
+                            <span style="color: var(--accent-red); font-weight: bold; font-size: 1.2rem;" id="carafScore">200</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 Cost-Risk Analysis</span>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="carafChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <span class="card-title">📉 Risk Decay Projection</span>
+                </div>
+                <div class="chart-container large">
+                    <canvas id="riskDecayChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- QERS Section -->
+        <section id="qers" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📡 QERS Calculator (IoT)</span>
+                    </div>
+                    
+                    <h4 style="color: var(--accent-cyan); margin: 1rem 0;">Performance Metrics</h4>
+                    
+                    <div class="input-group">
+                        <label>Latency (ms) - Max Acceptable: 100ms</label>
+                        <input type="range" class="slider" id="latency" min="1" max="200" step="1" value="45" oninput="calculateQERS()">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Measured: <span id="latencyVal" style="color: var(--accent-cyan);">45</span>ms</span>
+                            <span>Norm: <span id="latencyNorm" style="color: var(--accent-green);">0.45</span></span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Energy Consumption (mJ) - Max Acceptable: 500mJ</label>
+                        <input type="range" class="slider" id="energy" min="10" max="1000" step="10" value="320" oninput="calculateQERS()">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Measured: <span id="energyVal" style="color: var(--accent-cyan);">320</span>mJ</span>
+                            <span>Norm: <span id="energyNorm" style="color: var(--accent-yellow);">0.64</span></span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CPU Usage (%) - Max Acceptable: 80%</label>
+                        <input type="range" class="slider" id="cpu" min="5" max="100" step="1" value="35" oninput="calculateQERS()">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Measured: <span id="cpuVal" style="color: var(--accent-cyan);">35</span>%</span>
+                            <span>Norm: <span id="cpuNorm" style="color: var(--accent-green);">0.44</span></span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Packet Loss (%) - Max Acceptable: 5%</label>
+                        <input type="range" class="slider" id="packetLoss" min="0" max="20" step="0.1" value="1.2" oninput="calculateQERS()">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Measured: <span id="packetVal" style="color: var(--accent-cyan);">1.2</span>%</span>
+                            <span>Norm: <span id="packetNorm" style="color: var(--accent-green);">0.24</span></span>
+                        </div>
+                    </div>
+
+                    <div class="formula">
+                        QERS = 1/4 × (L_norm + E_norm + C_norm + P_norm)
+                    </div>
+
+                    <div style="margin-top: 2rem; text-align: center; padding: 1.5rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">QERS Score</div>
+                        <div style="font-size: 3rem; font-weight: bold; color: var(--accent-cyan);" id="qersScore">0.44</div>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem;" id="qersStatus">Good Resilience</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🎯 QERS Radar</span>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="qersRadar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <span class="card-title">🔍 PQC Performance Impact Analysis</span>
+                </div>
+                <div class="grid grid-2">
+                    <div class="chart-container">
+                        <canvas id="keySizeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="sigSizeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Governance Section -->
+        <section id="governance" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🏛️ Regulatory Alignment</span>
+                    </div>
+                    
+                    <div class="toggle">
+                        <span>NSM-10 (National Security Memorandum)</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active'); updateCompliance()"></div>
+                    </div>
+                    <div class="toggle">
+                        <span>DORA (Digital Operational Resilience Act)</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active'); updateCompliance()"></div>
+                    </div>
+                    <div class="toggle">
+                        <span>NIS2 Directive</span>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active'); updateCompliance()"></div>
+                    </div>
+                    <div class="toggle">
+                        <span>SEC Cybersecurity Rules</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active'); updateCompliance()"></div>
+                    </div>
+                    <div class="toggle">
+                        <span>CISA Guidance</span>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active'); updateCompliance()"></div>
+                    </div>
+
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <h4 style="color: var(--accent-cyan); margin-bottom: 1rem;">Compliance Score</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="govComplianceBar" style="width: 80%"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <span style="font-size: 2rem; font-weight: bold; color: var(--accent-cyan);" id="govComplianceScore">80%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📋 Migration Priority Matrix</span>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Asset Class</th>
+                                    <th>QARS Range</th>
+                                    <th>Priority</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Critical Infrastructure</td>
+                                    <td>≥ 0.75</td>
+                                    <td><span class="priority priority-immediate">Immediate</span></td>
+                                    <td>Emergency Migration</td>
+                                </tr>
+                                <tr>
+                                    <td>High-Value Data</td>
+                                    <td>0.50 - 0.74</td>
+                                    <td><span class="priority priority-planned">Planned</span></td>
+                                    <td>Scheduled Migration</td>
+                                </tr>
+                                <tr>
+                                    <td>Standard Systems</td>
+                                    <td>< 0.50</td>
+                                    <td><span class="priority priority-routine">Routine</span></td>
+                                    <td>Regular Refresh</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <span class="card-title">🎲 Monte Carlo Simulation (Quantum Horizon Uncertainty)</span>
+                </div>
+                <div class="input-group">
+                    <label>Simulation Runs: <span id="simRuns">1000</span></label>
+                    <input type="range" class="slider" id="mcRuns" min="100" max="5000" step="100" value="1000" oninput="document.getElementById('simRuns').textContent=this.value">
+                </div>
+                <button class="btn btn-primary" onclick="runMonteCarlo()" style="margin-bottom: 1rem;">Run Simulation</button>
+                <div class="chart-container large">
+                    <canvas id="monteCarloChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reporting Section -->
+        <section id="reporting" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📊 Executive Report Generator</span>
+                    <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+                </div>
+                
+                <div class="grid grid-3" style="margin-top: 1.5rem;">
+                    <div style="text-align: center; padding: 2rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📄</div>
+                        <h4>Executive Summary</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">High-level risk overview and recommendations</p>
+                    </div>
+                    <div style="text-align: center; padding: 2rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
+                        <h4>CBOM Export</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Full cryptographic inventory</p>
+                    </div>
+                    <div style="text-align: center; padding: 2rem; background: var(--bg-tertiary); border-radius: 8px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🗺️</div>
+                        <h4>Roadmap</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">5-year migration timeline</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeReport()">&times;</button>
+            <div id="reportContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let assets = [
+            {id: 'ASSET-001', algorithm: 'RSA-2048', library: 'OpenSSL 1.1', keyLength: 2048, location: 'Payment Gateway', regulatory: ['GDPR','DORA'], status: 'Classical', qars: 0.85},
+            {id: 'ASSET-002', algorithm: 'ECDSA-P256', library: 'Java Security', keyLength: 256, location: 'API Gateway', regulatory: ['NIS2'], status: 'Classical', qars: 0.72},
+            {id: 'ASSET-003', algorithm: 'ML-KEM-768', library: 'liboqs', keyLength: 768, location: 'VPN Tunnel', regulatory: ['GDPR','NSM-10'], status: 'PQC', qars: 0.15},
+            {id: 'ASSET-004', algorithm: 'RSA-4096', library: 'OpenSSL 3.0', keyLength: 4096, location: 'Database Encryption', regulatory: ['GDPR','SEC'], status: 'Hybrid', qars: 0.45},
+            {id: 'ASSET-005', algorithm: 'ML-DSA-65', library: 'BouncyCastle', keyLength: 65, location: 'Document Signing', regulatory: ['eIDAS'], status: 'PQC', qars: 0.12},
+            {id: 'ASSET-006', algorithm: 'ECDH', library: 'Node Crypto', keyLength: 256, location: 'IoT Gateway', regulatory: ['NIS2'], status: 'Classical', qars: 0.78}
+        ];
+
+        let charts = {};
+        let autoRecalcInterval;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            renderCBOM();
+            calculateQARS();
+            calculateQERS();
+            updateCARAF();
+            startAutoRecalc();
+            createHeatmap();
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Refresh charts when section becomes visible
+            setTimeout(() => {
+                Object.values(charts).forEach(chart => chart.resize());
+            }, 100);
+        }
+
+        // Chart Initialization
+        function initCharts() {
+            // QARS Gauge
+            const qarsCtx = document.getElementById('qarsGauge').getContext('2d');
+            charts.qarsGauge = new Chart(qarsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Risk', 'Safe'],
+                    datasets: [{
+                        data: [0.82, 0.18],
+                        backgroundColor: ['#ef4444', '#1f2937'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    circumference: 180,
+                    rotation: 270,
+                    cutout: '75%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Migration Progress Line Chart
+            const migCtx = document.getElementById('migrationChart').getContext('2d');
+            charts.migration = new Chart(migCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: 'PQC Assets',
+                        data: [2, 8, 15, 25, 40, 60, 85],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Hybrid Assets',
+                        data: [5, 12, 20, 30, 45, 55, 70],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#f9fafb' } }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#9ca3af' },
+                            grid: { color: '#374151' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af' },
+                            grid: { color: '#374151' }
+                        }
+                    }
+                }
+            });
+
+            // Algorithm Distribution
+            const algCtx = document.getElementById('algorithmChart').getContext('2d');
+            charts.algorithm = new Chart(algCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['RSA', 'ECC', 'ML-KEM', 'ML-DSA', 'Hybrid'],
+                    datasets: [{
+                        data: [35, 25, 15, 10, 15],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#f9fafb' } }
+                    }
+                }
+            });
+
+            // Regulatory Chart
+            const regCtx = document.getElementById('regulatoryChart').getContext('2d');
+            charts.regulatory = new Chart(regCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['GDPR', 'DORA', 'NIS2', 'SEC', 'NSM-10'],
+                    datasets: [{
+                        label: 'Compliant Assets',
+                        data: [85, 72, 45, 60, 38],
+                        backgroundColor: '#10b981'
+                    }, {
+                        label: 'Non-Compliant',
+                        data: [15, 28, 55, 40, 62],
+                        backgroundColor: '#ef4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        y: { stacked: true, ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    },
+                    plugins: { legend: { labels: { color: '#f9fafb' } } }
+                }
+            });
+
+            // QARS Composition
+            const compCtx = document.getElementById('qarsCompositionChart').getContext('2d');
+            charts.composition = new Chart(compCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Timeline (T)', 'Sensitivity (S)', 'Exposure (E)', 'Final QARS'],
+                    datasets: [{
+                        label: 'Score',
+                        data: [0.82, 0.73, 0.80, 0.82],
+                        backgroundColor: ['#06b6d4', '#8b5cf6', '#10b981', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { max: 1, ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        y: { ticks: { color: '#f9fafb' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // CARAF Chart
+            const carafCtx = document.getElementById('carafChart').getContext('2d');
+            charts.caraf = new Chart(carafCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Assets',
+                        data: [
+                            {x: 2, y: 10}, {x: 3, y: 25}, {x: 4, y: 50},
+                            {x: 5, y: 30}, {x: 6, y: 45}, {x: 7, y: 60},
+                            {x: 8, y: 20}, {x: 9, y: 55}, {x: 10, y: 40}
+                        ],
+                        backgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Timeline (Years)', color: '#9ca3af' }, ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        y: { title: { display: true, text: 'Cost ($M)', color: '#9ca3af' }, ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+
+            // Risk Decay
+            const decayCtx = document.getElementById('riskDecayChart').getContext('2d');
+            charts.decay = new Chart(decayCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2024', '2025', '2026', '2027', '2028', '2029', '2030', '2031', '2032', '2033'],
+                    datasets: [{
+                        label: 'Current Trajectory',
+                        data: [0.85, 0.82, 0.78, 0.75, 0.71, 0.68, 0.64, 0.60, 0.55, 0.50],
+                        borderColor: '#ef4444',
+                        tension: 0.4
+                    }, {
+                        label: 'With Migration',
+                        data: [0.85, 0.75, 0.60, 0.45, 0.30, 0.20, 0.15, 0.10, 0.08, 0.05],
+                        borderColor: '#10b981',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#f9fafb' } } },
+                    scales: {
+                        y: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+
+            // QERS Radar
+            const qersCtx = document.getElementById('qersRadar').getContext('2d');
+            charts.qers = new Chart(qersCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Latency', 'Energy', 'CPU', 'Packet Loss'],
+                    datasets: [{
+                        label: 'Current',
+                        data: [0.45, 0.64, 0.44, 0.24],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)'
+                    }, {
+                        label: 'Target',
+                        data: [0.3, 0.5, 0.3, 0.2],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            ticks: { color: '#9ca3af', backdropColor: 'transparent' },
+                            grid: { color: '#374151' },
+                            pointLabels: { color: '#f9fafb' }
+                        }
+                    }
+                }
+            });
+
+            // Key Size Comparison
+            const keyCtx = document.getElementById('keySizeChart').getContext('2d');
+            charts.keySize = new Chart(keyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['RSA-2048', 'RSA-4096', 'ECC-P256', 'ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'],
+                    datasets: [{
+                        label: 'Public Key Size (bytes)',
+                        data: [256, 512, 32, 800, 1184, 1568],
+                        backgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#f9fafb' } } },
+                    scales: {
+                        y: { type: 'logarithmic', ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+
+            // Signature Size
+            const sigCtx = document.getElementById('sigSizeChart').getContext('2d');
+            charts.sigSize = new Chart(sigCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['ECDSA', 'RSA-2048', 'ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87', 'Falcon-512'],
+                    datasets: [{
+                        label: 'Signature Size (bytes)',
+                        data: [64, 256, 2420, 3293, 4595, 666],
+                        backgroundColor: '#8b5cf6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#f9fafb' } } },
+                    scales: {
+                        y: { type: 'logarithmic', ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+
+            // CBOM Charts
+            const pqcCtx = document.getElementById('pqcComparisonChart').getContext('2d');
+            charts.pqcComp = new Chart(pqcCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Classical', 'Hybrid', 'PQC'],
+                    datasets: [{
+                        data: [60, 25, 15],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#10b981']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#f9fafb' } } }
+                }
+            });
+
+            const migStatusCtx = document.getElementById('migrationStatusChart').getContext('2d');
+            charts.migStatus = new Chart(migStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Not Started', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#10b981']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#f9fafb' } } }
+                }
+            });
+
+            const keyLenCtx = document.getElementById('keyLengthChart').getContext('2d');
+            charts.keyLen = new Chart(keyLenCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['< 128', '128-256', '256-512', '512-1024', '> 1024'],
+                    datasets: [{
+                        label: 'Asset Count',
+                        data: [5, 12, 25, 15, 8],
+                        backgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+        }
+
+        // CBOM Functions
+        function renderCBOM() {
+            const tbody = document.getElementById('cbomBody');
+            tbody.innerHTML = '';
+            
+            assets.forEach((asset, index) => {
+                const row = document.createElement('tr');
+                const priority = asset.qars >= 0.75 ? 'immediate' : asset.qars >= 0.5 ? 'planned' : 'routine';
+                const priorityText = asset.qars >= 0.75 ? 'Immediate' : asset.qars >= 0.5 ? 'Planned' : 'Routine';
+                
+                row.innerHTML = `
+                    <td><input type="text" class="editable" value="${asset.id}" onchange="updateAsset(${index}, 'id', this.value)"></td>
+                    <td><input type="text" class="editable" value="${asset.algorithm}" onchange="updateAsset(${index}, 'algorithm', this.value)"></td>
+                    <td><input type="text" class="editable" value="${asset.library}" onchange="updateAsset(${index}, 'library', this.value)"></td>
+                    <td><input type="number" class="editable" value="${asset.keyLength}" onchange="updateAsset(${index}, 'keyLength', this.value)"></td>
+                    <td><input type="text" class="editable" value="${asset.location}" onchange="updateAsset(${index}, 'location', this.value)"></td>
+                    <td>${asset.regulatory.join(', ')}</td>
+                    <td>
+                        <select class="editable" onchange="updateAsset(${index}, 'status', this.value)">
+                            <option value="Classical" ${asset.status === 'Classical' ? 'selected' : ''}>Classical</option>
+                            <option value="Hybrid" ${asset.status === 'Hybrid' ? 'selected' : ''}>Hybrid</option>
+                            <option value="PQC" ${asset.status === 'PQC' ? 'selected' : ''}>PQC</option>
+                        </select>
+                    </td>
+                    <td style="color: ${asset.qars > 0.7 ? '#ef4444' : asset.qars > 0.4 ? '#f59e0b' : '#10b981'}; font-weight: bold;">${asset.qars.toFixed(2)}</td>
+                    <td><span class="priority priority-${priority}">${priorityText}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            updateReadiness();
+        }
+
+        function updateAsset(index, field, value) {
+            assets[index][field] = value;
+            if (field === 'status') {
+                assets[index].qars = value === 'PQC' ? 0.15 : value === 'Hybrid' ? 0.45 : 0.75 + Math.random() * 0.15;
+            }
+            renderCBOM();
+        }
+
+        function addAsset() {
+            const newId = `ASSET-${String(assets.length + 1).padStart(3, '0')}`;
+            assets.push({
+                id: newId,
+                algorithm: 'RSA-2048',
+                library: 'TBD',
+                keyLength: 2048,
+                location: 'TBD',
+                regulatory: ['GDPR'],
+                status: 'Classical',
+                qars: 0.8
+            });
+            renderCBOM();
+        }
+
+        function updateReadiness() {
+            const pqc = assets.filter(a => a.status === 'PQC').length;
+            const hybrid = assets.filter(a => a.status === 'Hybrid').length;
+            const total = assets.length;
+            const readiness = Math.round(((pqc + hybrid) / total) * 100);
+            
+            document.getElementById('readinessValue').textContent = readiness + '%';
+            document.getElementById('readinessBar').style.width = readiness + '%';
+        }
+
+        // QARS Calculations
+        function calculateQARS() {
+            // Get values
+            const X = parseFloat(document.getElementById('xValue').value);
+            const Y = parseFloat(document.getElementById('yValue').value);
+            const Z = parseFloat(document.getElementById('zValue').value);
+            
+            // Update threat timer
+            document.getElementById('threatTimer').textContent = Z + ' years';
+            
+            // Mosca's Inequality
+            const T = Math.min(1, (X + Y) / Z);
+            document.getElementById('tValue').textContent = T.toFixed(2);
+            document.getElementById('moscaRatio').textContent = T.toFixed(2);
+            
+            const moscaStatus = document.getElementById('moscaStatus');
+            if (T >= 1) {
+                moscaStatus.textContent = 'VIOLATION';
+                moscaStatus.className = 'status status-critical';
+            } else if (T >= 0.8) {
+                moscaStatus.textContent = 'WARNING';
+                moscaStatus.className = 'status status-warning';
+            } else {
+                moscaStatus.textContent = 'SAFE';
+                moscaStatus.className = 'status status-success';
+            }
+            
+            // F-AHP Sensitivity
+            const confVals = {low: 0.2, medium: 0.5, high: 0.85};
+            const regVals = {low: 0.2, medium: 0.5, high: 0.85};
+            const geoVals = {low: 0.2, medium: 0.5, high: 0.85};
+            
+            const conf = confVals[document.getElementById('confidentiality').value];
+            const reg = regVals[document.getElementById('regulatory').value];
+            const geo = geoVals[document.getElementById('geopolitical').value];
+            
+            const S = (conf + reg + geo) / 3;
+            
+            // HNDL Exposure
+            const H = parseFloat(document.getElementById('harvestability').value);
+            const A = parseFloat(document.getElementById('accessibility').value);
+            const P = parseFloat(document.getElementById('persistence').value);
+            
+            document.getElementById('harvestVal').textContent = H;
+            document.getElementById('accessVal').textContent = A;
+            document.getElementById('persistVal').textContent = P;
+            
+            const E = (H * A * P) / 3;
+            document.getElementById('eValue').textContent = E.toFixed(2);
+            
+            // QARS Final
+            const alpha = 0.4, beta = 0.35, gamma = 0.25;
+            const QARS = (alpha * T) + (beta * S) + (gamma * E);
+            
+            document.getElementById('finalQars').textContent = QARS.toFixed(2);
+            document.getElementById('qarsValue').textContent = QARS.toFixed(2);
+            
+            const qarsStatus = document.getElementById('qarsStatus');
+            const qarsVerdict = document.getElementById('qarsVerdict');
+            
+            if (QARS >= 0.75) {
+                qarsStatus.textContent = 'CRITICAL';
+                qarsStatus.className = 'status status-critical';
+                qarsVerdict.textContent = 'IMMEDIATE MIGRATION REQUIRED';
+                qarsVerdict.style.color = 'var(--accent-red)';
+            } else if (QARS >= 0.5) {
+                qarsStatus.textContent = 'HIGH';
+                qarsStatus.className = 'status status-warning';
+                qarsVerdict.textContent = 'PLANNED MIGRATION';
+                qarsVerdict.style.color = 'var(--accent-yellow)';
+            } else {
+                qarsStatus.textContent = 'MODERATE';
+                qarsStatus.className = 'status status-success';
+                qarsVerdict.textContent = 'ROUTINE REFRESH';
+                qarsVerdict.style.color = 'var(--accent-green)';
+            }
+            
+            // Update charts
+            charts.qarsGauge.data.datasets[0].data = [QARS, 1 - QARS];
+            charts.qarsGauge.update();
+            
+            charts.composition.data.datasets[0].data = [T, S, E, QARS];
+            charts.composition.update();
+        }
+
+        // QERS Calculations
+        function calculateQERS() {
+            const latency = parseInt(document.getElementById('latency').value);
+            const energy = parseInt(document.getElementById('energy').value);
+            const cpu = parseInt(document.getElementById('cpu').value);
+            const packetLoss = parseFloat(document.getElementById('packetLoss').value);
+            
+            // Max acceptable values
+            const maxLat = 100, maxEnergy = 500, maxCpu = 80, maxPacket = 5;
+            
+            // Normalize (lower is better, so we invert)
+            const latNorm = Math.min(latency / maxLat, 1);
+            const energyNorm = Math.min(energy / maxEnergy, 1);
+            const cpuNorm = Math.min(cpu / maxCpu, 1);
+            const packetNorm = Math.min(packetLoss / maxPacket, 1);
+            
+            document.getElementById('latencyVal').textContent = latency;
+            document.getElementById('latencyNorm').textContent = latNorm.toFixed(2);
+            document.getElementById('energyVal').textContent = energy;
+            document.getElementById('energyNorm').textContent = energyNorm.toFixed(2);
+            document.getElementById('cpuVal').textContent = cpu;
+            document.getElementById('cpuNorm').textContent = cpuNorm.toFixed(2);
+            document.getElementById('packetVal').textContent = packetLoss;
+            document.getElementById('packetNorm').textContent = packetNorm.toFixed(2);
+            
+            const QERS = (latNorm + energyNorm + cpuNorm + packetNorm) / 4;
+            
+            document.getElementById('qersScore').textContent = QERS.toFixed(2);
+            
+            const statusEl = document.getElementById('qersStatus');
+            if (QERS < 0.3) {
+                statusEl.textContent = 'Excellent Resilience';
+                statusEl.style.color = 'var(--accent-green)';
+            } else if (QERS < 0.6) {
+                statusEl.textContent = 'Good Resilience';
+                statusEl.style.color = 'var(--accent-cyan)';
+            } else {
+                statusEl.textContent = 'Poor Resilience';
+                statusEl.style.color = 'var(--accent-red)';
+            }
+            
+            // Update radar
+            charts.qers.data.datasets[0].data = [latNorm, energyNorm, cpuNorm, packetNorm];
+            charts.qers.update();
+        }
+
+        // CARAF Calculations
+        function updateCARAF() {
+            const hw = parseInt(document.getElementById('hwCost').value);
+            const refactor = parseInt(document.getElementById('refactorCost').value);
+            const vendor = parseInt(document.getElementById('vendorCost').value);
+            const timeline = parseFloat(document.getElementById('timelineFactor').value);
+            
+            document.getElementById('hwCostVal').textContent = '$' + hw + 'M';
+            document.getElementById('refactorCostVal').textContent = '$' + refactor + 'M';
+            document.getElementById('vendorCostVal').textContent = '$' + vendor + 'M';
+            document.getElementById('timelineVal').textContent = timeline + ' Years';
+            
+            const total = hw + refactor + vendor;
+            document.getElementById('totalCost').textContent = '$' + total + 'M';
+            
+            const timePressure = timeline <= 3 ? 'Critical' : timeline <= 5 ? 'High' : 'Moderate';
+            const pressureEl = document.getElementById('timePressure');
+            pressureEl.textContent = timePressure;
+            pressureEl.style.color = timePressure === 'Critical' ? 'var(--accent-red)' : timePressure === 'High' ? 'var(--accent-yellow)' : 'var(--accent-green)';
+            
+            const carafScore = timeline * total;
+            document.getElementById('carafScore').textContent = carafScore;
+        }
+
+        // Heatmap
+        function createHeatmap() {
+            const container = document.getElementById('carafHeatmap');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 100; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell';
+                
+                const cost = (i % 10) * 5 + 5;
+                const time = Math.floor(i / 10) + 1;
+                const risk = cost * time;
+                
+                let color;
+                if (risk < 100) color = '#10b981';
+                else if (risk < 300) color = '#f59e0b';
+                else color = '#ef4444';
+                
+                cell.style.backgroundColor = color;
+                cell.title = `Cost: $${cost}M, Time: ${time}y, Risk: ${risk}`;
+                container.appendChild(cell);
+            }
+        }
+
+        // Compliance
+        function updateCompliance() {
+            const toggles = document.querySelectorAll('#governance .toggle-switch.active');
+            const score = Math.round((toggles.length / 5) * 100);
+            document.getElementById('govComplianceScore').textContent = score + '%';
+            document.getElementById('govComplianceBar').style.width = score + '%';
+            document.getElementById('complianceValue').textContent = score + '%';
+            document.getElementById('complianceBar').style.width = score + '%';
+        }
+
+        // Monte Carlo Simulation
+        function runMonteCarlo() {
+            const runs = parseInt(document.getElementById('mcRuns').value);
+            const results = [];
+            
+            for (let i = 0; i < runs; i++) {
+                // Simulate Z with uncertainty (mean 8.5, std 2)
+                const Z = 8.5 + (Math.random() - 0.5) * 4;
+                const X = 10;
+                const Y = 4;
+                const T = Math.min(1, (X + Y) / Z);
+                results.push(T);
+            }
+            
+            // Create histogram
+            const bins = 20;
+            const histogram = new Array(bins).fill(0);
+            results.forEach(r => {
+                const bin = Math.min(Math.floor(r * bins), bins - 1);
+                histogram[bin]++;
+            });
+            
+            const labels = histogram.map((_, i) => (i / bins).toFixed(2) + '-' + ((i + 1) / bins).toFixed(2));
+            
+            if (charts.monteCarlo) charts.monteCarlo.destroy();
+            
+            const ctx = document.getElementById('monteCarloChart').getContext('2d');
+            charts.monteCarlo = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Frequency',
+                        data: histogram,
+                        backgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: `Distribution of T after ${runs} runs`, color: '#f9fafb' },
+                        legend: { labels: { color: '#f9fafb' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
+                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } }
+                    }
+                }
+            });
+        }
+
+        // Auto Recalculation
+        function startAutoRecalc() {
+            setInterval(() => {
+                // Simulate threat horizon decrease
+                const zInput = document.getElementById('zValue');
+                let currentZ = parseFloat(zInput.value);
+                if (currentZ > 3) {
+                    currentZ -= 0.01;
+                    zInput.value = currentZ.toFixed(2);
+                    calculateQARS();
+                }
+            }, 5000);
+        }
+
+        // Report Generation
+        function generateReport() {
+            const modal = document.getElementById('reportModal');
+            const content = document.getElementById('reportContent');
+            
+            const qars = document.getElementById('finalQars').textContent;
+            const readiness = document.getElementById('readinessValue').textContent;
+            const compliance = document.getElementById('complianceValue').textContent;
+            
+            content.innerHTML = `
+                <h2 style="color: var(--accent-cyan); margin-bottom: 1.5rem;">UPQRF Executive Report</h2>
+                <div style="background: var(--bg-tertiary); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">Executive Summary</h3>
+                    <p>The organization currently faces a <strong style="color: var(--accent-red);">CRITICAL</strong> quantum risk profile with a QARS score of ${qars}. 
+                    Immediate action is required for high-value assets.</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 2rem; color: var(--accent-red);">${qars}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">QARS Score</div>
+                    </div>
+                    <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 2rem; color: var(--accent-cyan);">${readiness}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">Readiness</div>
+                    </div>
+                    <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 2rem; color: var(--accent-green);">${compliance}</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">Compliance</div>
+                    </div>
+                </div>
+                
+                <div style="background: var(--bg-tertiary); padding: 1.5rem; border-radius: 8px;">
+                    <h3 style="margin-bottom: 1rem;">Recommendations</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.5rem;">⚠️ Immediate migration required for assets with QARS ≥ 0.75</li>
+                        <li style="margin-bottom: 0.5rem;">📋 Complete cryptographic inventory by Q2 2025</li>
+                        <li style="margin-bottom: 0.5rem;">🏛️ Align with NSM-10 and DORA requirements</li>
+                        <li style="margin-bottom: 0.5rem;">💰 Allocate $50M budget for migration (CARAF Model)</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <button class="btn btn-primary" onclick="downloadReport()">Download Full Report</button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeReport() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        function downloadReport() {
+            const html = document.getElementById('reportContent').innerHTML;
+            const blob = new Blob([`
+                <html>
+                <head>
+                    <title>UPQRF Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 2rem; background: #0a0e1a; color: #f9fafb; }
+                        h2 { color: #06b6d4; }
+                        h3 { color: #8b5cf6; }
+                    </style>
+                </head>
+                <body>${html}</body>
+                </html>
+            `], {type: 'text/html'});
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'UPQRF_Report.html';
+            a.click();
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('reportModal');
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
+

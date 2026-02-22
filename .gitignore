@@ -1,0 +1,10 @@
+# MacOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Office temporary files
+~$*
